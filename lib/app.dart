@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_todo/core/env/app_env_provider.dart';
 import 'package:flutter_todo/core/theme/app_theme.dart';
-import 'package:flutter_todo/features/shell/presentation/env_home_page.dart';
+import 'package:flutter_todo/features/auth/presentation/auth_gate.dart';
 
 /// アプリのルート。エントリポイントは `lib/main.dart` のみ。
 class TodoApp extends ConsumerWidget {
@@ -15,7 +15,7 @@ class TodoApp extends ConsumerWidget {
       title: env.appName,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
-      home: const EnvHomePage(),
+      home: const AuthGate(),
     );
   }
 }
