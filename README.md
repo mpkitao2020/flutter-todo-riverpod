@@ -32,4 +32,6 @@ macOS / Linux では `./scripts/run.sh local` と `./scripts/check.sh` を使い
 
 機能は `develop` から切った `feature/<名前>` で作り、`develop` へ PR します。`main` は初期コミットのままです。
 
+Codex で手を入れるときは `AGENTS.md` と `docs/codex-best-practices.md` を見る。スキルは `.agents/skills/`。
+
 セットアップ手順の全文は、後続の `docs/setup-guide.md` に置きます。
