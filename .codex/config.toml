@@ -1,0 +1,11 @@
+# プロジェクトを信頼したときだけ読まれる。
+# 個人設定は ~/.codex/config.toml。ここはリポジトリ共通の下限だけを置く。
+# https://learn.chatgpt.com/docs/config-file/config-basic.md
+
+# ワークスペース内の編集に留める。フルアクセスや承認なしはリポジトリへ書かない。
+sandbox_mode = "workspace-write"
+approval_policy = "on-request"
+
+# 変数名に KEY / SECRET / TOKEN を含む環境変数はコマンドへ渡さない。
+[shell_environment_policy]
+ignore_default_excludes = false
