@@ -78,5 +78,10 @@ void main() {
       pbx,
       contains('CODE_SIGN_ENTITLEMENTS = Runner/Runner-prod.entitlements;'),
     );
+    final flavors = RegExp(
+      r'buildSettings = \{[^}]*FLAVOR_NAME = (\w+);[^}]*\};',
+      dotAll: true,
+    ).allMatches(pbx).map((match) => match.group(1)).toSet();
+    expect(flavors, containsAll(['local', 'develop', 'staging', 'production']));
   });
 }

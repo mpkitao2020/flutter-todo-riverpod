@@ -406,10 +406,10 @@
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
-			};
 				APP_DISPLAY_NAME = "TODO Local";
 				FLAVOR_NAME = local;
 				CODE_SIGN_ENTITLEMENTS = Runner/Runner-dev.entitlements;
+			};
 			name = Profile;
 		};
 		331C8088294A63A400263BE5 /* Debug */ = {
@@ -591,10 +591,10 @@
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
-			};
 				APP_DISPLAY_NAME = "TODO Local";
 				FLAVOR_NAME = local;
 				CODE_SIGN_ENTITLEMENTS = Runner/Runner-dev.entitlements;
+			};
 			name = Debug;
 		};
 		97C147071CF9000F007C117D /* Release */ = {
@@ -615,10 +615,10 @@
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
-			};
 				APP_DISPLAY_NAME = "TODO Local";
 				FLAVOR_NAME = local;
 				CODE_SIGN_ENTITLEMENTS = Runner/Runner-dev.entitlements;
+			};
 			name = Release;
 		};
 		A2D1C8FB2B4304B3997F5253 /* Profile-local */ = {
@@ -692,10 +692,10 @@
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
-			};
 				APP_DISPLAY_NAME = "TODO Local";
 				FLAVOR_NAME = local;
 				CODE_SIGN_ENTITLEMENTS = Runner/Runner-dev.entitlements;
+			};
 			name = Profile-local;
 		};
 		1FB20D75558E12F948CE38D6 /* Debug-local */ = {
@@ -877,10 +877,10 @@
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
-			};
 				APP_DISPLAY_NAME = "TODO Local";
 				FLAVOR_NAME = local;
 				CODE_SIGN_ENTITLEMENTS = Runner/Runner-dev.entitlements;
+			};
 			name = Debug-local;
 		};
 		D88A5864FE1490B6C3B91B2F /* Release-local */ = {
@@ -901,10 +901,10 @@
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
-			};
 				APP_DISPLAY_NAME = "TODO Local";
 				FLAVOR_NAME = local;
 				CODE_SIGN_ENTITLEMENTS = Runner/Runner-dev.entitlements;
+			};
 			name = Release-local;
 		};
 		52B54E0F5F6A740B5DAEB1DB /* Profile-develop */ = {
@@ -978,10 +978,10 @@
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
-			};
 				APP_DISPLAY_NAME = "TODO Dev";
 				FLAVOR_NAME = develop;
 				CODE_SIGN_ENTITLEMENTS = Runner/Runner-dev.entitlements;
+			};
 			name = Profile-develop;
 		};
 		42395C576C4B4C6A90BBF6CC /* Debug-develop */ = {
@@ -1163,10 +1163,10 @@
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
-			};
 				APP_DISPLAY_NAME = "TODO Dev";
 				FLAVOR_NAME = develop;
 				CODE_SIGN_ENTITLEMENTS = Runner/Runner-dev.entitlements;
+			};
 			name = Debug-develop;
 		};
 		5532B7DE64EDA4EC54978358 /* Release-develop */ = {
@@ -1187,10 +1187,10 @@
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
-			};
 				APP_DISPLAY_NAME = "TODO Dev";
 				FLAVOR_NAME = develop;
 				CODE_SIGN_ENTITLEMENTS = Runner/Runner-dev.entitlements;
+			};
 			name = Release-develop;
 		};
 		2536FB4B50FAA42E88049044 /* Profile-staging */ = {
@@ -1264,10 +1264,10 @@
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
-			};
 				APP_DISPLAY_NAME = "TODO Stg";
 				FLAVOR_NAME = staging;
 				CODE_SIGN_ENTITLEMENTS = Runner/Runner-dev.entitlements;
+			};
 			name = Profile-staging;
 		};
 		B604D6648CE6C690A67C34F7 /* Debug-staging */ = {
@@ -1449,10 +1449,10 @@
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
-			};
 				APP_DISPLAY_NAME = "TODO Stg";
 				FLAVOR_NAME = staging;
 				CODE_SIGN_ENTITLEMENTS = Runner/Runner-dev.entitlements;
+			};
 			name = Debug-staging;
 		};
 		41EE28DA14C822708ACF99CC /* Release-staging */ = {
@@ -1473,10 +1473,10 @@
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
-			};
 				APP_DISPLAY_NAME = "TODO Stg";
 				FLAVOR_NAME = staging;
 				CODE_SIGN_ENTITLEMENTS = Runner/Runner-dev.entitlements;
+			};
 			name = Release-staging;
 		};
 		8BB589CB96DB5B6D5474FD04 /* Profile-production */ = {
@@ -1550,10 +1550,10 @@
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
-			};
 				APP_DISPLAY_NAME = "TODO";
 				FLAVOR_NAME = production;
 				CODE_SIGN_ENTITLEMENTS = Runner/Runner-prod.entitlements;
+			};
 			name = Profile-production;
 		};
 		43B0F66237C0B418DEC1208A /* Debug-production */ = {
@@ -1735,10 +1735,10 @@
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
-			};
 				APP_DISPLAY_NAME = "TODO";
 				FLAVOR_NAME = production;
 				CODE_SIGN_ENTITLEMENTS = Runner/Runner-prod.entitlements;
+			};
 			name = Debug-production;
 		};
 		A071960BE619AA47EAE77BEC /* Release-production */ = {
@@ -1759,10 +1759,10 @@
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
-			};
 				APP_DISPLAY_NAME = "TODO";
 				FLAVOR_NAME = production;
 				CODE_SIGN_ENTITLEMENTS = Runner/Runner-prod.entitlements;
+			};
 			name = Release-production;
 		};
 /* End XCBuildConfiguration section */
