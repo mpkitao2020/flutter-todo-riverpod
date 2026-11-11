@@ -7,7 +7,9 @@ import 'package:flutter_todo/features/auth/application/auth_providers.dart';
 import 'package:flutter_todo/features/auth/domain/auth_user.dart';
 import 'package:flutter_todo/features/auth/presentation/auth_gate.dart';
 import 'package:flutter_todo/features/auth/presentation/sign_in_page.dart';
+import 'package:flutter_todo/features/todos/application/todo_providers.dart';
 
+import '../todos/fake_todo_repository.dart';
 import 'fake_auth_repository.dart';
 
 class _SilentEmailLinkHandler extends EmailLinkHandler {
@@ -90,13 +92,14 @@ void main() {
             ),
           ),
           emailLinkHandlerProvider.overrideWith(_SilentEmailLinkHandler.new),
+          todoRepositoryProvider.overrideWithValue(FakeTodoRepository()),
         ],
         child: const MaterialApp(home: AuthGate()),
       ),
     );
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(find.text('TODO Stg'), findsOneWidget);
-    expect(find.text('user@example.com でサインインしています'), findsOneWidget);
+    expect(find.byKey(const Key('empty-todos')), findsOneWidget);
     expect(find.byKey(const Key('sign-out-button')), findsOneWidget);
   });
 }

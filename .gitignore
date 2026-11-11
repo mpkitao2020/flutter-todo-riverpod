@@ -20,6 +20,13 @@ pubspec_overrides.yaml
 .vscode/*
 !.vscode/launch.json
 
+# ルールテストの依存とエミュレータのログ
+tool/firestore-rules/node_modules/
+firestore-debug.log
+firebase-debug.log
+ui-debug.log
+.firebase/
+
 # 雑多
 .DS_Store
 *.log
