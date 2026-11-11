@@ -6,6 +6,9 @@ import 'package:flutter_todo/core/env/app_env.dart';
 import 'package:flutter_todo/core/env/app_env_provider.dart';
 import 'package:flutter_todo/features/auth/application/auth_providers.dart';
 import 'package:flutter_todo/features/auth/domain/auth_user.dart';
+import 'package:flutter_todo/features/todos/application/todo_providers.dart';
+
+import 'features/todos/fake_todo_repository.dart';
 
 class _SilentEmailLinkHandler extends EmailLinkHandler {
   @override
@@ -22,6 +25,7 @@ void main() {
             (ref) => Stream.value(const AuthUser(uid: 'u', email: 'a@b.c')),
           ),
           emailLinkHandlerProvider.overrideWith(_SilentEmailLinkHandler.new),
+          todoRepositoryProvider.overrideWithValue(FakeTodoRepository()),
         ],
         child: const TodoApp(),
       ),

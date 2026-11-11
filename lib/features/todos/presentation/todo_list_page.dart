@@ -1,0 +1,158 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_todo/core/env/app_env_provider.dart';
+import 'package:flutter_todo/features/auth/application/auth_providers.dart';
+import 'package:flutter_todo/features/todos/application/todo_providers.dart';
+import 'package:flutter_todo/features/todos/domain/todo.dart';
+import 'package:flutter_todo/features/todos/presentation/todo_editor_dialog.dart';
+
+class TodoListPage extends ConsumerWidget {
+  const TodoListPage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final env = ref.watch(appEnvProvider);
+    final todos = ref.watch(todosProvider);
+    final uid = ref.watch(authUserProvider).asData?.value?.uid;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(env.appName),
+        actions: [
+          IconButton(
+            key: const Key('sign-out-button'),
+            tooltip: 'サインアウト',
+            onPressed: () => ref.read(authRepositoryProvider).signOut(),
+            icon: const Icon(Icons.logout),
+          ),
+        ],
+      ),
+      floatingActionButton: FloatingActionButton(
+        key: const Key('add-todo-button'),
+        tooltip: '追加',
+        onPressed: uid == null ? null : () => _add(context, ref, uid),
+        child: const Icon(Icons.add),
+      ),
+      body: todos.when(
+        loading: () => const Center(
+          child: CircularProgressIndicator(key: Key('todos-loading')),
+        ),
+        error: (error, stackTrace) => Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('読み込みに失敗しました', key: Key('todos-error')),
+              const SizedBox(height: 12),
+              FilledButton(
+                key: const Key('retry-todos'),
+                onPressed: () => ref.invalidate(todosProvider),
+                child: const Text('再試行'),
+              ),
+            ],
+          ),
+        ),
+        data: (items) {
+          if (items.isEmpty) {
+            return const Center(
+              child: Text('まだ TODO がありません', key: Key('empty-todos')),
+            );
+          }
+          return ListView.separated(
+            itemCount: items.length,
+            separatorBuilder: (context, index) => const Divider(height: 1),
+            itemBuilder: (context, index) {
+              final todo = items[index];
+              return ListTile(
+                key: Key('todo-tile-${todo.id}'),
+                leading: Checkbox(
+                  key: Key('todo-complete-${todo.id}'),
+                  value: todo.completed,
+                  onChanged: uid == null
+                      ? null
+                      : (value) {
+                          ref
+                              .read(todoRepositoryProvider)
+                              .setCompleted(
+                                uid: uid,
+                                id: todo.id,
+                                completed: value ?? false,
+                              );
+                        },
+                ),
+                title: Text(
+                  todo.title,
+                  style: todo.completed
+                      ? const TextStyle(decoration: TextDecoration.lineThrough)
+                      : null,
+                ),
+                onTap: uid == null
+                    ? null
+                    : () => _edit(context, ref, uid, todo),
+                trailing: IconButton(
+                  key: Key('todo-delete-${todo.id}'),
+                  tooltip: '削除',
+                  onPressed: uid == null
+                      ? null
+                      : () => _delete(context, ref, uid, todo),
+                  icon: const Icon(Icons.delete_outline),
+                ),
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+
+  Future<void> _add(BuildContext context, WidgetRef ref, String uid) async {
+    final title = await showTodoEditor(context);
+    if (title == null) {
+      return;
+    }
+    await ref.read(todoRepositoryProvider).addTodo(uid: uid, title: title);
+  }
+
+  Future<void> _edit(
+    BuildContext context,
+    WidgetRef ref,
+    String uid,
+    Todo todo,
+  ) async {
+    final title = await showTodoEditor(context, initialTitle: todo.title);
+    if (title == null || title == todo.title) {
+      return;
+    }
+    await ref
+        .read(todoRepositoryProvider)
+        .updateTitle(uid: uid, id: todo.id, title: title);
+  }
+
+  Future<void> _delete(
+    BuildContext context,
+    WidgetRef ref,
+    String uid,
+    Todo todo,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('削除しますか'),
+        content: Text('「${todo.title}」を削除します。'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('キャンセル'),
+          ),
+          FilledButton(
+            key: const Key('confirm-delete-button'),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('削除'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) {
+      return;
+    }
+    await ref.read(todoRepositoryProvider).deleteTodo(uid: uid, id: todo.id);
+  }
+}

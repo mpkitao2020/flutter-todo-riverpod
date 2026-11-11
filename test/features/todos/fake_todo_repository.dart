@@ -1,0 +1,121 @@
+import 'dart:async';
+
+import 'package:flutter_todo/features/todos/domain/todo.dart';
+import 'package:flutter_todo/features/todos/domain/todo_repository.dart';
+
+class FakeTodoRepository implements TodoRepository {
+  FakeTodoRepository({this.error});
+
+  Object? error;
+  final items = <String, List<Todo>>{};
+  final _controllers = <String, StreamController<List<Todo>>>{};
+  var _nextId = 1;
+
+  @override
+  Stream<List<Todo>> watchTodos(String uid) {
+    if (error != null) {
+      return Stream.error(error!);
+    }
+    final controller = _controllers.putIfAbsent(
+      uid,
+      StreamController<List<Todo>>.broadcast,
+    );
+    return Stream<List<Todo>>.multi((listener) {
+      listener.add(List.unmodifiable(items[uid] ?? const []));
+      final subscription = controller.stream.listen(
+        listener.add,
+        onError: listener.addError,
+      );
+      listener.onCancel = subscription.cancel;
+    });
+  }
+
+  void _emit(String uid) {
+    _controllers[uid]?.add(List.unmodifiable(items[uid] ?? const []));
+  }
+
+  @override
+  Future<void> addTodo({required String uid, required String title}) async {
+    final now = DateTime.utc(2026, 1, 1);
+    final list = items.putIfAbsent(uid, () => []);
+    list.insert(
+      0,
+      Todo(
+        id: 'id-${_nextId++}',
+        title: title.trim(),
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+    _emit(uid);
+  }
+
+  @override
+  Future<void> updateTitle({
+    required String uid,
+    required String id,
+    required String title,
+  }) async {
+    final list = items[uid];
+    if (list == null) {
+      return;
+    }
+    final index = list.indexWhere((todo) => todo.id == id);
+    if (index < 0) {
+      return;
+    }
+    list[index] = list[index].copyWith(title: title.trim());
+    _emit(uid);
+  }
+
+  @override
+  Future<void> setCompleted({
+    required String uid,
+    required String id,
+    required bool completed,
+  }) async {
+    final list = items[uid];
+    if (list == null) {
+      return;
+    }
+    final index = list.indexWhere((todo) => todo.id == id);
+    if (index < 0) {
+      return;
+    }
+    list[index] = list[index].copyWith(completed: completed);
+    _emit(uid);
+  }
+
+  @override
+  Future<void> deleteTodo({required String uid, required String id}) async {
+    items[uid]?.removeWhere((todo) => todo.id == id);
+    _emit(uid);
+  }
+}
+
+class HangingTodoRepository implements TodoRepository {
+  final _pending = StreamController<List<Todo>>();
+
+  @override
+  Stream<List<Todo>> watchTodos(String uid) => _pending.stream;
+
+  @override
+  Future<void> addTodo({required String uid, required String title}) async {}
+
+  @override
+  Future<void> updateTitle({
+    required String uid,
+    required String id,
+    required String title,
+  }) async {}
+
+  @override
+  Future<void> setCompleted({
+    required String uid,
+    required String id,
+    required bool completed,
+  }) async {}
+
+  @override
+  Future<void> deleteTodo({required String uid, required String id}) async {}
+}
