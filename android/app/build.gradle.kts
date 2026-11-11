@@ -37,18 +37,22 @@ android {
         create("local") {
             dimension = "env"
             applicationId = "com.mpkitao.fluttertodo.local"
+            manifestPlaceholders["authLinkHost"] = "fluttertodo-mpk-dev.firebaseapp.com"
         }
         create("develop") {
             dimension = "env"
             applicationId = "com.mpkitao.fluttertodo.dev"
+            manifestPlaceholders["authLinkHost"] = "fluttertodo-mpk-dev.firebaseapp.com"
         }
         create("staging") {
             dimension = "env"
             applicationId = "com.mpkitao.fluttertodo.stg"
+            manifestPlaceholders["authLinkHost"] = "fluttertodo-mpk-dev.firebaseapp.com"
         }
         create("production") {
             dimension = "env"
             applicationId = "com.mpkitao.fluttertodo"
+            manifestPlaceholders["authLinkHost"] = "fluttertodo-mpk-prod.firebaseapp.com"
         }
     }
 }
