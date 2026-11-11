@@ -16,7 +16,13 @@ fvm dart run build_runner build # 生成コード。生成物はコミットす�
 
 Windows では `.\scripts\run.ps1 local` と `.\scripts\check.ps1`。
 
-テストはコンパイル時定数が要る。`fvm flutter test --dart-define-from-file=config/local.json`。
+```bash
+fvm flutter test --dart-define-from-file=config/local.json
+cd tool/firestore-rules && npm ci && npm test
+./scripts/emulators.sh    # 別ターミナルで ./scripts/integration.sh
+```
+
+テストはコンパイル時定数が要る。統合テストは local flavor と、起動済みのエミュレータと、端末が要る。
 
 ## 構成
 
