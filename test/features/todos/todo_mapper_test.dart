@@ -17,7 +17,10 @@ void main() {
     expect(todo.title, '牛乳');
     expect(todo.completed, isTrue);
     expect(todo.dueDate?.millisecondsSinceEpoch, due.millisecondsSinceEpoch);
-    expect(todo.createdAt.millisecondsSinceEpoch, created.millisecondsSinceEpoch);
+    expect(
+      todo.createdAt.millisecondsSinceEpoch,
+      created.millisecondsSinceEpoch,
+    );
   });
 
   test('欠けている項目は空のタイトルと未完了になる', () {
