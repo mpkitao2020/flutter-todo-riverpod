@@ -1,0 +1,67 @@
+{
+  "project_info": {
+    "project_number": "665979942602",
+    "project_id": "fluttertodo-mpk-dev",
+    "storage_bucket": "fluttertodo-mpk-dev.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:665979942602:android:bcfe7074a5d1bf362aa633",
+        "android_client_info": {
+          "package_name": "com.mpkitao.fluttertodo.dev"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA-Eq3RL8G5UwcTPjS2urEdseh0iwpy1Y4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:665979942602:android:a6855bde0c7778072aa633",
+        "android_client_info": {
+          "package_name": "com.mpkitao.fluttertodo.local"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA-Eq3RL8G5UwcTPjS2urEdseh0iwpy1Y4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:665979942602:android:5fe29c91879aff122aa633",
+        "android_client_info": {
+          "package_name": "com.mpkitao.fluttertodo.stg"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA-Eq3RL8G5UwcTPjS2urEdseh0iwpy1Y4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

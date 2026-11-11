@@ -1,0 +1,7 @@
+{
+  "projects": {
+    "default": "fluttertodo-mpk-dev",
+    "dev": "fluttertodo-mpk-dev",
+    "prod": "fluttertodo-mpk-prod"
+  }
+}
