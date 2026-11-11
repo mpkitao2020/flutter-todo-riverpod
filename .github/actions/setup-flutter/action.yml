@@ -1,0 +1,32 @@
+name: Flutter を用意する
+description: .fvmrc の Flutter を入れ、fvm flutter を使えるようにする
+
+runs:
+  using: composite
+  steps:
+    - name: .fvmrc から版を読む
+      id: sdk
+      shell: bash
+      run: |
+        version=$(python3 -c 'import json; print(json.load(open(".fvmrc"))["flutter"])')
+        echo "version=$version" >> "$GITHUB_OUTPUT"
+
+    - name: Flutter SDK
+      uses: subosito/flutter-action@v2
+      with:
+        flutter-version: ${{ steps.sdk.outputs.version }}
+        channel: stable
+        cache: true
+
+    - name: fvm をその SDK に合わせる
+      shell: bash
+      run: |
+        dart pub global activate fvm
+        echo "$HOME/.pub-cache/bin" >> "$GITHUB_PATH"
+        version="${{ steps.sdk.outputs.version }}"
+        flutter_bin=$(command -v flutter)
+        flutter_root=$(cd "$(dirname "$flutter_bin")/.." && pwd)
+        mkdir -p "$HOME/fvm/versions"
+        ln -sfn "$flutter_root" "$HOME/fvm/versions/$version"
+        fvm use "$version" --force
+        fvm flutter --version
