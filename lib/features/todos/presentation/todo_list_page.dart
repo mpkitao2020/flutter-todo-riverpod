@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_todo/core/env/app_env_provider.dart';
 import 'package:flutter_todo/features/auth/application/auth_providers.dart';
+import 'package:flutter_todo/core/time/clock_provider.dart';
 import 'package:flutter_todo/features/todos/application/todo_providers.dart';
 import 'package:flutter_todo/features/todos/domain/todo.dart';
+import 'package:flutter_todo/features/todos/domain/todo_due.dart';
 import 'package:flutter_todo/features/todos/presentation/todo_editor_dialog.dart';
 
 class TodoListPage extends ConsumerWidget {
@@ -14,6 +16,7 @@ class TodoListPage extends ConsumerWidget {
     final env = ref.watch(appEnvProvider);
     final todos = ref.watch(todosProvider);
     final uid = ref.watch(authUserProvider).asData?.value?.uid;
+    final now = ref.watch(clockProvider).now();
     return Scaffold(
       appBar: AppBar(
         title: Text(env.appName),
@@ -84,6 +87,7 @@ class TodoListPage extends ConsumerWidget {
                       ? const TextStyle(decoration: TextDecoration.lineThrough)
                       : null,
                 ),
+                subtitle: _dueSubtitle(context, todo, now),
                 onTap: uid == null
                     ? null
                     : () => _edit(context, ref, uid, todo),
@@ -104,11 +108,13 @@ class TodoListPage extends ConsumerWidget {
   }
 
   Future<void> _add(BuildContext context, WidgetRef ref, String uid) async {
-    final title = await showTodoEditor(context);
-    if (title == null) {
+    final draft = await showTodoEditor(context);
+    if (draft == null) {
       return;
     }
-    await ref.read(todoRepositoryProvider).addTodo(uid: uid, title: title);
+    await ref
+        .read(todoRepositoryProvider)
+        .addTodo(uid: uid, title: draft.title, dueDate: draft.dueDate);
   }
 
   Future<void> _edit(
@@ -117,13 +123,37 @@ class TodoListPage extends ConsumerWidget {
     String uid,
     Todo todo,
   ) async {
-    final title = await showTodoEditor(context, initialTitle: todo.title);
-    if (title == null || title == todo.title) {
+    final draft = await showTodoEditor(
+      context,
+      initialTitle: todo.title,
+      initialDueDate: todo.dueDate,
+    );
+    if (draft == null) {
       return;
     }
     await ref
         .read(todoRepositoryProvider)
-        .updateTitle(uid: uid, id: todo.id, title: title);
+        .updateDetails(
+          uid: uid,
+          id: todo.id,
+          title: draft.title,
+          dueDate: draft.dueDate,
+        );
+  }
+
+  Widget? _dueSubtitle(BuildContext context, Todo todo, DateTime now) {
+    final due = todo.dueDate;
+    if (due == null) {
+      return null;
+    }
+    final overdue = isOverdue(todo, now);
+    return Text(
+      overdue ? '期限 ${formatDueDate(due)}・期限切れ' : '期限 ${formatDueDate(due)}',
+      key: Key('todo-due-${todo.id}'),
+      style: overdue
+          ? TextStyle(color: Theme.of(context).colorScheme.error)
+          : null,
+    );
   }
 
   Future<void> _delete(

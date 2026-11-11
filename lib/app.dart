@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_todo/core/env/app_env_provider.dart';
 import 'package:flutter_todo/core/theme/app_theme.dart';
@@ -13,6 +14,13 @@ class TodoApp extends ConsumerWidget {
     final env = ref.watch(appEnvProvider);
     return MaterialApp(
       title: env.appName,
+      locale: const Locale('ja'),
+      supportedLocales: const [Locale('ja')],
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
       home: const AuthGate(),

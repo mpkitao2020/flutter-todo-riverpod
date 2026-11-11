@@ -6,6 +6,8 @@ import 'package:flutter_todo/core/env/app_env_provider.dart';
 import 'package:flutter_todo/features/auth/application/auth_providers.dart';
 import 'package:flutter_todo/features/auth/domain/auth_user.dart';
 import 'package:flutter_todo/features/todos/application/todo_providers.dart';
+import 'package:flutter_todo/core/time/clock.dart';
+import 'package:flutter_todo/core/time/clock_provider.dart';
 import 'package:flutter_todo/features/todos/domain/todo_repository.dart';
 import 'package:flutter_todo/features/todos/presentation/todo_list_page.dart';
 
@@ -16,7 +18,20 @@ class _SilentEmailLinkHandler extends EmailLinkHandler {
   Future<void> build() async {}
 }
 
-Future<void> _pump(WidgetTester tester, {required TodoRepository repository}) {
+class _FixedClock implements Clock {
+  _FixedClock(this.current);
+
+  final DateTime current;
+
+  @override
+  DateTime now() => current;
+}
+
+Future<void> _pump(
+  WidgetTester tester, {
+  required TodoRepository repository,
+  Clock? clock,
+}) {
   return tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -26,6 +41,7 @@ Future<void> _pump(WidgetTester tester, {required TodoRepository repository}) {
         ),
         emailLinkHandlerProvider.overrideWith(_SilentEmailLinkHandler.new),
         todoRepositoryProvider.overrideWithValue(repository),
+        if (clock != null) clockProvider.overrideWithValue(clock),
       ],
       child: const MaterialApp(home: TodoListPage()),
     ),
@@ -94,5 +110,27 @@ void main() {
     await _pump(tester, repository: HangingTodoRepository());
     await tester.pump();
     expect(find.byKey(const Key('todos-loading')), findsOneWidget);
+  });
+
+  testWidgets('過ぎた期限は期限切れと表示する', (tester) async {
+    final repository = FakeTodoRepository();
+    await repository.addTodo(
+      uid: 'user-1',
+      title: '宿題',
+      dueDate: DateTime(2026, 4, 1),
+    );
+    await repository.addTodo(
+      uid: 'user-1',
+      title: '明日の用事',
+      dueDate: DateTime(2026, 4, 11),
+    );
+    await _pump(
+      tester,
+      repository: repository,
+      clock: _FixedClock(DateTime(2026, 4, 10)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('期限 2026/04/01・期限切れ'), findsOneWidget);
+    expect(find.text('期限 2026/04/11'), findsOneWidget);
   });
 }

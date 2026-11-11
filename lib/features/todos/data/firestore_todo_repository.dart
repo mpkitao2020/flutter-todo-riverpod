@@ -26,25 +26,31 @@ class FirestoreTodoRepository implements TodoRepository {
   }
 
   @override
-  Future<void> addTodo({required String uid, required String title}) {
+  Future<void> addTodo({
+    required String uid,
+    required String title,
+    DateTime? dueDate,
+  }) {
     final now = FieldValue.serverTimestamp();
     return _todos(uid).add({
       'title': title.trim(),
       'completed': false,
-      'dueDate': null,
+      'dueDate': dueDate == null ? null : Timestamp.fromDate(dueDate),
       'createdAt': now,
       'updatedAt': now,
     });
   }
 
   @override
-  Future<void> updateTitle({
+  Future<void> updateDetails({
     required String uid,
     required String id,
     required String title,
+    required DateTime? dueDate,
   }) {
     return _todos(uid).doc(id).update({
       'title': title.trim(),
+      'dueDate': dueDate == null ? null : Timestamp.fromDate(dueDate),
       'updatedAt': FieldValue.serverTimestamp(),
     });
   }

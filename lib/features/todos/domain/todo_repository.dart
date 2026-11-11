@@ -4,12 +4,17 @@ import 'package:flutter_todo/features/todos/domain/todo.dart';
 abstract class TodoRepository {
   Stream<List<Todo>> watchTodos(String uid);
 
-  Future<void> addTodo({required String uid, required String title});
+  Future<void> addTodo({
+    required String uid,
+    required String title,
+    DateTime? dueDate,
+  });
 
-  Future<void> updateTitle({
+  Future<void> updateDetails({
     required String uid,
     required String id,
     required String title,
+    required DateTime? dueDate,
   });
 
   Future<void> setCompleted({

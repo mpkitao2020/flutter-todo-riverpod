@@ -35,7 +35,11 @@ class FakeTodoRepository implements TodoRepository {
   }
 
   @override
-  Future<void> addTodo({required String uid, required String title}) async {
+  Future<void> addTodo({
+    required String uid,
+    required String title,
+    DateTime? dueDate,
+  }) async {
     final now = DateTime.utc(2026, 1, 1);
     final list = items.putIfAbsent(uid, () => []);
     list.insert(
@@ -43,6 +47,7 @@ class FakeTodoRepository implements TodoRepository {
       Todo(
         id: 'id-${_nextId++}',
         title: title.trim(),
+        dueDate: dueDate,
         createdAt: now,
         updatedAt: now,
       ),
@@ -51,10 +56,11 @@ class FakeTodoRepository implements TodoRepository {
   }
 
   @override
-  Future<void> updateTitle({
+  Future<void> updateDetails({
     required String uid,
     required String id,
     required String title,
+    required DateTime? dueDate,
   }) async {
     final list = items[uid];
     if (list == null) {
@@ -64,7 +70,7 @@ class FakeTodoRepository implements TodoRepository {
     if (index < 0) {
       return;
     }
-    list[index] = list[index].copyWith(title: title.trim());
+    list[index] = list[index].copyWith(title: title.trim(), dueDate: dueDate);
     _emit(uid);
   }
 
@@ -100,13 +106,18 @@ class HangingTodoRepository implements TodoRepository {
   Stream<List<Todo>> watchTodos(String uid) => _pending.stream;
 
   @override
-  Future<void> addTodo({required String uid, required String title}) async {}
+  Future<void> addTodo({
+    required String uid,
+    required String title,
+    DateTime? dueDate,
+  }) async {}
 
   @override
-  Future<void> updateTitle({
+  Future<void> updateDetails({
     required String uid,
     required String id,
     required String title,
+    required DateTime? dueDate,
   }) async {}
 
   @override
