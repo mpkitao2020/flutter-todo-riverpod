@@ -6,6 +6,7 @@ import 'package:flutter_todo/core/time/clock_provider.dart';
 import 'package:flutter_todo/features/todos/application/todo_providers.dart';
 import 'package:flutter_todo/features/todos/domain/todo.dart';
 import 'package:flutter_todo/features/todos/domain/todo_due.dart';
+import 'package:flutter_todo/features/todos/domain/todo_query.dart';
 import 'package:flutter_todo/features/todos/presentation/todo_editor_dialog.dart';
 
 class TodoListPage extends ConsumerWidget {
@@ -17,6 +18,8 @@ class TodoListPage extends ConsumerWidget {
     final todos = ref.watch(todosProvider);
     final uid = ref.watch(authUserProvider).asData?.value?.uid;
     final now = ref.watch(clockProvider).now();
+    final filter = ref.watch(todoListFilterProvider);
+    final sort = ref.watch(todoListSortProvider);
     return Scaffold(
       appBar: AppBar(
         title: Text(env.appName),
@@ -35,74 +38,94 @@ class TodoListPage extends ConsumerWidget {
         onPressed: uid == null ? null : () => _add(context, ref, uid),
         child: const Icon(Icons.add),
       ),
-      body: todos.when(
-        loading: () => const Center(
-          child: CircularProgressIndicator(key: Key('todos-loading')),
-        ),
-        error: (error, stackTrace) => Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text('読み込みに失敗しました', key: Key('todos-error')),
-              const SizedBox(height: 12),
-              FilledButton(
-                key: const Key('retry-todos'),
-                onPressed: () => ref.invalidate(todosProvider),
-                child: const Text('再試行'),
+      body: Column(
+        children: [
+          const _TodoQueryBar(),
+          Expanded(
+            child: todos.when(
+              loading: () => const Center(
+                child: CircularProgressIndicator(key: Key('todos-loading')),
               ),
-            ],
+              error: (error, stackTrace) => Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text('読み込みに失敗しました', key: Key('todos-error')),
+                    const SizedBox(height: 12),
+                    FilledButton(
+                      key: const Key('retry-todos'),
+                      onPressed: () => ref.invalidate(todosProvider),
+                      child: const Text('再試行'),
+                    ),
+                  ],
+                ),
+              ),
+              data: (items) {
+                if (items.isEmpty) {
+                  return const Center(
+                    child: Text('まだ TODO がありません', key: Key('empty-todos')),
+                  );
+                }
+                final visible = arrangeTodos(
+                  todos: items,
+                  filter: filter,
+                  sort: sort,
+                );
+                if (visible.isEmpty) {
+                  return const Center(
+                    child: Text('該当する TODO がありません', key: Key('filtered-empty')),
+                  );
+                }
+                return ListView.separated(
+                  itemCount: visible.length,
+                  separatorBuilder: (context, index) =>
+                      const Divider(height: 1),
+                  itemBuilder: (context, index) {
+                    final todo = visible[index];
+                    return ListTile(
+                      key: Key('todo-tile-${todo.id}'),
+                      leading: Checkbox(
+                        key: Key('todo-complete-${todo.id}'),
+                        value: todo.completed,
+                        onChanged: uid == null
+                            ? null
+                            : (value) {
+                                ref
+                                    .read(todoRepositoryProvider)
+                                    .setCompleted(
+                                      uid: uid,
+                                      id: todo.id,
+                                      completed: value ?? false,
+                                    );
+                              },
+                      ),
+                      title: Text(
+                        todo.title,
+                        style: todo.completed
+                            ? const TextStyle(
+                                decoration: TextDecoration.lineThrough,
+                              )
+                            : null,
+                      ),
+                      subtitle: _dueSubtitle(context, todo, now),
+                      onTap: uid == null
+                          ? null
+                          : () => _edit(context, ref, uid, todo),
+                      trailing: IconButton(
+                        key: Key('todo-delete-${todo.id}'),
+                        tooltip: '削除',
+                        onPressed: uid == null
+                            ? null
+                            : () => _delete(context, ref, uid, todo),
+                        icon: const Icon(Icons.delete_outline),
+                      ),
+                    );
+                  },
+                );
+              },
+            ),
           ),
-        ),
-        data: (items) {
-          if (items.isEmpty) {
-            return const Center(
-              child: Text('まだ TODO がありません', key: Key('empty-todos')),
-            );
-          }
-          return ListView.separated(
-            itemCount: items.length,
-            separatorBuilder: (context, index) => const Divider(height: 1),
-            itemBuilder: (context, index) {
-              final todo = items[index];
-              return ListTile(
-                key: Key('todo-tile-${todo.id}'),
-                leading: Checkbox(
-                  key: Key('todo-complete-${todo.id}'),
-                  value: todo.completed,
-                  onChanged: uid == null
-                      ? null
-                      : (value) {
-                          ref
-                              .read(todoRepositoryProvider)
-                              .setCompleted(
-                                uid: uid,
-                                id: todo.id,
-                                completed: value ?? false,
-                              );
-                        },
-                ),
-                title: Text(
-                  todo.title,
-                  style: todo.completed
-                      ? const TextStyle(decoration: TextDecoration.lineThrough)
-                      : null,
-                ),
-                subtitle: _dueSubtitle(context, todo, now),
-                onTap: uid == null
-                    ? null
-                    : () => _edit(context, ref, uid, todo),
-                trailing: IconButton(
-                  key: Key('todo-delete-${todo.id}'),
-                  tooltip: '削除',
-                  onPressed: uid == null
-                      ? null
-                      : () => _delete(context, ref, uid, todo),
-                  icon: const Icon(Icons.delete_outline),
-                ),
-              );
-            },
-          );
-        },
+        ],
       ),
     );
   }
@@ -184,5 +207,66 @@ class TodoListPage extends ConsumerWidget {
       return;
     }
     await ref.read(todoRepositoryProvider).deleteTodo(uid: uid, id: todo.id);
+  }
+}
+
+class _TodoQueryBar extends ConsumerWidget {
+  const _TodoQueryBar();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final filter = ref.watch(todoListFilterProvider);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 8, 0),
+      child: Row(
+        children: [
+          Expanded(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: SegmentedButton<TodoFilter>(
+                showSelectedIcon: false,
+                segments: const [
+                  ButtonSegment(value: TodoFilter.all, label: Text('すべて')),
+                  ButtonSegment(
+                    value: TodoFilter.incomplete,
+                    label: Text('未完了'),
+                  ),
+                  ButtonSegment(value: TodoFilter.complete, label: Text('完了')),
+                ],
+                selected: {filter},
+                onSelectionChanged: (value) {
+                  ref.read(todoListFilterProvider.notifier).select(value.first);
+                },
+              ),
+            ),
+          ),
+          PopupMenuButton<TodoSort>(
+            key: const Key('todo-sort'),
+            tooltip: '並び替え',
+            onSelected: (value) {
+              ref.read(todoListSortProvider.notifier).select(value);
+            },
+            itemBuilder: (context) => const [
+              PopupMenuItem(
+                key: Key('sort-created'),
+                value: TodoSort.createdAt,
+                child: Text('作成日'),
+              ),
+              PopupMenuItem(
+                key: Key('sort-due'),
+                value: TodoSort.dueDate,
+                child: Text('期限'),
+              ),
+              PopupMenuItem(
+                key: Key('sort-title'),
+                value: TodoSort.title,
+                child: Text('タイトル'),
+              ),
+            ],
+            icon: const Icon(Icons.sort),
+          ),
+        ],
+      ),
+    );
   }
 }

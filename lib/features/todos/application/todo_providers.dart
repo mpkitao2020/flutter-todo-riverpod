@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_todo/features/auth/application/auth_providers.dart';
 import 'package:flutter_todo/features/todos/data/firestore_todo_repository.dart';
 import 'package:flutter_todo/features/todos/domain/todo.dart';
+import 'package:flutter_todo/features/todos/domain/todo_query.dart';
 import 'package:flutter_todo/features/todos/domain/todo_repository.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -19,4 +20,20 @@ Stream<List<Todo>> todos(Ref ref) {
     return const Stream.empty();
   }
   return ref.watch(todoRepositoryProvider).watchTodos(user.uid);
+}
+
+@riverpod
+class TodoListFilter extends _$TodoListFilter {
+  @override
+  TodoFilter build() => TodoFilter.all;
+
+  void select(TodoFilter value) => state = value;
+}
+
+@riverpod
+class TodoListSort extends _$TodoListSort {
+  @override
+  TodoSort build() => TodoSort.createdAt;
+
+  void select(TodoSort value) => state = value;
 }
