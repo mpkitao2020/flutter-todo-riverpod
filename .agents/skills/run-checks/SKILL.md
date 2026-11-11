@@ -37,7 +37,13 @@ Android のデバッグ APK:
 fvm flutter build apk --debug --flavor develop --dart-define-from-file=config/develop.json
 ```
 
-iOS は Mac 上、または GitHub Actions の macOS ランナーで、署名なし:
+iOS を署名なしで確認するときは、チーム ID がない間はシミュレータ向けにする。`flutter build ios --no-codesign` は Flutter 3.47 では実機向けのままで、DEVELOPMENT_TEAM がないと失敗する。
+
+```bash
+fvm flutter build ios --simulator --flavor develop --dart-define-from-file=config/develop.json
+```
+
+チーム ID を入れたあとの実機向け確認:
 
 ```bash
 fvm flutter build ios --no-codesign --flavor develop --dart-define-from-file=config/develop.json

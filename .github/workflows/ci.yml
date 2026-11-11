@@ -63,9 +63,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-flutter
-      - name: 署名なしビルド
+      # Flutter 3.47 の `flutter build ios --no-codesign` は実機向けのままなので、
+      # DEVELOPMENT_TEAM がないと失敗する。Apple Developer 契約の前に
+      # コンパイルを確認するため、シミュレータ向けにビルドする。
+      - name: シミュレータ向けビルド
         run: |
           fvm flutter pub get
-          fvm flutter build ios --no-codesign \
+          fvm flutter build ios --simulator \
             --flavor ${{ matrix.flavor }} \
             --dart-define-from-file=config/${{ matrix.flavor }}.json

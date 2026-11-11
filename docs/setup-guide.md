@@ -159,9 +159,11 @@ npm test
 - `.fvmrc` と同じ Flutter を入れ、`fvm flutter` で format、analyze、ユニットとウィジェットテスト
 - Firestore ルールのエミュレータテスト
 - 4 flavor の `flutter build apk --debug`（リリース署名なし）
-- macOS ランナーで develop と production の `flutter build ios --no-codesign`
+- macOS ランナーで develop と production の `flutter build ios --simulator`
 
 iOS ジョブは「ソースが Mac 上でコンパイルできるか」の確認です。署名も、実機インストールも、App Store への提出もしません。
+
+Flutter 3.47 では `flutter build ios --no-codesign` でも実機向けビルドになり、`DEVELOPMENT_TEAM` がないと失敗します。契約前の CI では `--simulator` を使い、シミュレータ向けにコンパイルします。チーム ID をプロジェクトに入れたあとは、同じジョブを `--no-codesign` や署名付きの `flutter build ipa` に切り替えられます。
 
 あとから TestFlight へ出すには次が要ります。
 
