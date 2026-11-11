@@ -1,8 +1,14 @@
 # Flutter TODO（Riverpod）
 
-自分用の学習サンプルです。状態管理は Riverpod、データは後続のフィーチャーで Firestore に置きます。Flutter は [fvm](https://fvm.app) で **3.47.9**（stable）に固定しています。
+学習用の TODO アプリです。状態管理は Riverpod、データは Firestore、サインインは Firebase のメールリンクです。Flutter は [fvm](https://fvm.app) で **3.47.9**（stable）に固定しています。
 
-Android と iOS を対象にします。開発 PC は Windows を想定し、iOS の実機配布は行いません。iOS のビルド確認は GitHub Actions の macOS ランナーで行います。
+開発の先頭は `develop` です。`main` は初期コミットのままです。
+
+## ドキュメント
+
+- [セットアップと開発手順](docs/setup-guide.md)
+- [Codex の使い方](docs/codex-best-practices.md)
+- エージェント向けの規約は `AGENTS.md`
 
 ## 4 つの環境
 
@@ -13,25 +19,26 @@ Android と iOS を対象にします。開発 PC は Windows を想定し、iOS
 | staging | `com.mpkitao.fluttertodo.stg` | TODO Stg | `fluttertodo-mpk-dev`（develop と共有） |
 | production | `com.mpkitao.fluttertodo` | TODO | `fluttertodo-mpk-prod` |
 
-エントリポイントは `lib/main.dart` だけです。アプリ ID と表示名は Flutter の flavor（Android product flavor と iOS の共有スキーム）で分け、Dart の環境値は `config/<flavor>.json` を `--dart-define-from-file` で渡します。`flutter_flavorizr` は使っていません。公式の仕組みの方が、Xcode プロジェクトをツールに書き換えられず、差分を追えます。
+エントリポイントは `lib/main.dart` だけです。アプリ ID と表示名は Flutter の flavor、Dart の値は `config/<flavor>.json` の `--dart-define-from-file` です。`flutter_flavorizr` は使っていません。理由は手順書に書いてあります。
 
-## よく使うコマンド
+## 起動と確認
 
 ```powershell
 fvm install
 fvm flutter pub get
+.\scripts\emulators.ps1
 .\scripts\run.ps1 local
-fvm flutter test --dart-define-from-file=config/local.json
-fvm flutter analyze
-fvm dart format --output=none --set-exit-if-changed .
+.\scripts\check.ps1
 ```
 
-macOS / Linux では `./scripts/run.sh local` と `./scripts/check.sh` を使います。
+develop / staging / production は `.\scripts\run.ps1 <flavor>` です。メールリンクはコンソールでの有効化と、Android の SHA 登録が終わるまで実プロジェクトでは完了しません。手順は [セットアップ](docs/setup-guide.md) にあります。
 
-## ブランチ
+## できること
 
-機能は `develop` から切った `feature/<名前>` で作り、`develop` へ PR します。`main` は初期コミットのままです。
+- メールリンクでサインインし、サインアウトする
+- TODO の追加、編集、削除、完了
+- 期限と、今日より前の未完了の期限切れ表示
+- すべて / 未完了 / 完了の絞り込み
+- 作成日、期限、タイトルでの並び替え
 
-Codex で手を入れるときは `AGENTS.md` と `docs/codex-best-practices.md` を見る。スキルは `.agents/skills/`。
-
-セットアップ手順の全文は、後続の `docs/setup-guide.md` に置きます。
+データは `users/{uid}/todos/{todoId}` です。読み書きできるのはその uid の本人だけです。
