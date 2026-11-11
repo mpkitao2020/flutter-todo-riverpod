@@ -1,0 +1,8 @@
+{
+  "FLAVOR": "production",
+  "APP_NAME": "TODO",
+  "APP_ID": "com.mpkitao.fluttertodo",
+  "FIREBASE_PROJECT_ID": "fluttertodo-mpk-prod",
+  "USE_EMULATOR": false,
+  "AUTH_LINK_HOST": "fluttertodo-mpk-prod.firebaseapp.com"
+}

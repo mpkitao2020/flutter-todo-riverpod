@@ -1,0 +1,8 @@
+{
+  "FLAVOR": "local",
+  "APP_NAME": "TODO Local",
+  "APP_ID": "com.mpkitao.fluttertodo.local",
+  "FIREBASE_PROJECT_ID": "fluttertodo-mpk-dev",
+  "USE_EMULATOR": true,
+  "AUTH_LINK_HOST": "fluttertodo-mpk-dev.firebaseapp.com"
+}
