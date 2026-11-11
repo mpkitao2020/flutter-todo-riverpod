@@ -102,3 +102,107 @@ final class TodosProvider
 }
 
 String _$todosHash() => r'db57acd87ac36ef65224295831ddabe070538531';
+
+@ProviderFor(TodoListFilter)
+final todoListFilterProvider = TodoListFilterProvider._();
+
+final class TodoListFilterProvider
+    extends $NotifierProvider<TodoListFilter, TodoFilter> {
+  TodoListFilterProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'todoListFilterProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$todoListFilterHash();
+
+  @$internal
+  @override
+  TodoListFilter create() => TodoListFilter();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(TodoFilter value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<TodoFilter>(value),
+    );
+  }
+}
+
+String _$todoListFilterHash() => r'13aa651697d3997d0fd23f9abc71dc4d9795d0da';
+
+abstract class _$TodoListFilter extends $Notifier<TodoFilter> {
+  TodoFilter build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<TodoFilter, TodoFilter>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<TodoFilter, TodoFilter>,
+              TodoFilter,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
+@ProviderFor(TodoListSort)
+final todoListSortProvider = TodoListSortProvider._();
+
+final class TodoListSortProvider
+    extends $NotifierProvider<TodoListSort, TodoSort> {
+  TodoListSortProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'todoListSortProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$todoListSortHash();
+
+  @$internal
+  @override
+  TodoListSort create() => TodoListSort();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(TodoSort value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<TodoSort>(value),
+    );
+  }
+}
+
+String _$todoListSortHash() => r'f525430c42ce5265d0e6e835ef6ae978e194baf7';
+
+abstract class _$TodoListSort extends $Notifier<TodoSort> {
+  TodoSort build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<TodoSort, TodoSort>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<TodoSort, TodoSort>,
+              TodoSort,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}

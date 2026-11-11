@@ -8,6 +8,7 @@ import 'package:flutter_todo/features/auth/domain/auth_user.dart';
 import 'package:flutter_todo/features/todos/application/todo_providers.dart';
 import 'package:flutter_todo/core/time/clock.dart';
 import 'package:flutter_todo/core/time/clock_provider.dart';
+import 'package:flutter_todo/features/todos/domain/todo.dart';
 import 'package:flutter_todo/features/todos/domain/todo_repository.dart';
 import 'package:flutter_todo/features/todos/presentation/todo_list_page.dart';
 
@@ -132,5 +133,50 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('期限 2026/04/01・期限切れ'), findsOneWidget);
     expect(find.text('期限 2026/04/11'), findsOneWidget);
+  });
+
+  testWidgets('未完了だけに絞り、タイトル順に並べる', (tester) async {
+    final repository = FakeTodoRepository();
+    final updated = DateTime(2026, 1, 1);
+    repository.items['user-1'] = [
+      Todo(
+        id: 'milk',
+        title: '牛乳',
+        createdAt: DateTime(2026, 1, 3),
+        updatedAt: updated,
+      ),
+      Todo(
+        id: 'candy',
+        title: 'あめ',
+        completed: true,
+        createdAt: DateTime(2026, 1, 1),
+        updatedAt: updated,
+      ),
+    ];
+    await _pump(tester, repository: repository);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('未完了'));
+    await tester.pumpAndSettle();
+    expect(find.text('牛乳'), findsOneWidget);
+    expect(find.text('あめ'), findsNothing);
+    expect(find.byKey(const Key('filtered-empty')), findsNothing);
+
+    await tester.tap(find.text('完了'));
+    await tester.pumpAndSettle();
+    expect(find.text('あめ'), findsOneWidget);
+    expect(find.text('牛乳'), findsNothing);
+
+    await tester.tap(find.text('すべて'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('todo-sort')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('sort-title')));
+    await tester.pumpAndSettle();
+    final titles = tester
+        .widgetList<ListTile>(find.byType(ListTile))
+        .map((tile) => (tile.title! as Text).data)
+        .toList();
+    expect(titles, ['あめ', '牛乳']);
   });
 }
