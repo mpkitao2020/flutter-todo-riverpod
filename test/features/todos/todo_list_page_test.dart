@@ -6,7 +6,9 @@ import 'package:flutter_todo/core/network/network_status_provider.dart';
 import 'package:flutter_todo/core/env/app_env_provider.dart';
 import 'package:flutter_todo/features/auth/application/auth_providers.dart';
 import 'package:flutter_todo/features/auth/domain/auth_user.dart';
+import 'package:flutter_todo/features/todos/application/due_notification_provider.dart';
 import 'package:flutter_todo/features/todos/application/todo_providers.dart';
+import 'package:flutter_todo/features/todos/data/due_notification_scheduler.dart';
 import 'package:flutter_todo/core/time/clock.dart';
 import 'package:flutter_todo/core/time/clock_provider.dart';
 import 'package:flutter_todo/features/todos/domain/todo.dart';
@@ -14,6 +16,11 @@ import 'package:flutter_todo/features/todos/domain/todo_repository.dart';
 import 'package:flutter_todo/features/todos/presentation/todo_list_page.dart';
 
 import 'fake_todo_repository.dart';
+
+class _SilentDueNotifications implements DueNotificationScheduler {
+  @override
+  Future<void> apply(List<Todo> todos, DateTime now) async {}
+}
 
 class _SilentEmailLinkHandler extends EmailLinkHandler {
   @override
@@ -44,6 +51,9 @@ Future<void> _pump(
         emailLinkHandlerProvider.overrideWith(_SilentEmailLinkHandler.new),
         todoRepositoryProvider.overrideWithValue(repository),
         onlineProvider.overrideWith((ref) => Stream.value(true)),
+        dueNotificationSchedulerProvider.overrideWithValue(
+          _SilentDueNotifications(),
+        ),
         if (clock != null) clockProvider.overrideWithValue(clock),
       ],
       child: const MaterialApp(home: TodoListPage()),
@@ -213,6 +223,9 @@ void main() {
           emailLinkHandlerProvider.overrideWith(_SilentEmailLinkHandler.new),
           todoRepositoryProvider.overrideWithValue(FakeTodoRepository()),
           onlineProvider.overrideWith((ref) => Stream.value(false)),
+          dueNotificationSchedulerProvider.overrideWithValue(
+            _SilentDueNotifications(),
+          ),
         ],
         child: const MaterialApp(home: TodoListPage()),
       ),
