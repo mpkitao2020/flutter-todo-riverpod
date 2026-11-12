@@ -184,6 +184,21 @@ void main() {
     expect(find.text('タイトル順'), findsOneWidget);
   });
 
+  testWidgets('削除は元に戻せる', (tester) async {
+    final repository = FakeTodoRepository();
+    await repository.addTodo(uid: 'user-1', title: '牛乳');
+    await _pump(tester, repository: repository);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('todo-delete-id-1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('confirm-delete-button')));
+    await tester.pumpAndSettle();
+    expect(find.text('牛乳'), findsNothing);
+    await tester.tap(find.byKey(const Key('undo-delete-button')));
+    await tester.pumpAndSettle();
+    expect(find.text('牛乳'), findsOneWidget);
+  });
+
   testWidgets('保存に失敗したら知らせる', (tester) async {
     final repository = FakeTodoRepository(mutationError: Exception('offline'));
     await _pump(tester, repository: repository);
