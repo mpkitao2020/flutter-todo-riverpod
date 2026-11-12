@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_todo/core/env/app_env.dart';
+import 'package:flutter_todo/core/network/network_status_provider.dart';
 import 'package:flutter_todo/core/env/app_env_provider.dart';
 import 'package:flutter_todo/features/auth/application/auth_providers.dart';
 import 'package:flutter_todo/features/auth/domain/auth_user.dart';
@@ -42,6 +43,7 @@ Future<void> _pump(
         ),
         emailLinkHandlerProvider.overrideWith(_SilentEmailLinkHandler.new),
         todoRepositoryProvider.overrideWithValue(repository),
+        onlineProvider.overrideWith((ref) => Stream.value(true)),
         if (clock != null) clockProvider.overrideWithValue(clock),
       ],
       child: const MaterialApp(home: TodoListPage()),
@@ -197,6 +199,26 @@ void main() {
     await tester.tap(find.byKey(const Key('undo-delete-button')));
     await tester.pumpAndSettle();
     expect(find.text('牛乳'), findsOneWidget);
+  });
+
+  testWidgets('オフラインのときは案内を出す', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appEnvProvider.overrideWithValue(AppEnv.local),
+          authUserProvider.overrideWith(
+            (ref) =>
+                Stream.value(const AuthUser(uid: 'user-1', email: 'a@b.c')),
+          ),
+          emailLinkHandlerProvider.overrideWith(_SilentEmailLinkHandler.new),
+          todoRepositoryProvider.overrideWithValue(FakeTodoRepository()),
+          onlineProvider.overrideWith((ref) => Stream.value(false)),
+        ],
+        child: const MaterialApp(home: TodoListPage()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('offline-banner')), findsOneWidget);
   });
 
   testWidgets('タイトルで検索できる', (tester) async {
