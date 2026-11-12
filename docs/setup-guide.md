@@ -122,7 +122,19 @@ firebase deploy --only firestore:rules,firestore:indexes --project prod
 
 iOS の Associated Domains は、develop 系が `applinks:fluttertodo-mpk-dev.firebaseapp.com`、production が `applinks:fluttertodo-mpk-prod.firebaseapp.com` です。実機でユニバーサルリンクを開くには Apple Developer の Associated Domains が要ります。エミュレータの貼り付けはそれなしで動きます。
 
-## 6. テスト
+## 6. いまの画面
+
+コードの読み方は [学習資料](learning/README.md) です。起動できる状態のアプリは、次をまとめて持っています。
+
+- メールリンクのサインイン。画面用の `/todos/123` は無い
+- TODO の追加、編集、削除、同じ ID での元に戻す、完了
+- タイトル検索、絞り込み、並び替え、下へ引っ張って更新
+- 期限、期限切れ、期限日の 9:00（日本時間）の端末内通知
+- オフラインの帯
+- 端末の言語が英語なら英語、それ以外は日本語
+- local 以外の Crashlytics。起動時のスプラッシュ。`key.properties` があるときだけのリリース署名
+
+## 7. テスト
 
 ```powershell
 # フォーマット、解析、ユニットとウィジェット
@@ -144,7 +156,7 @@ npm test
 
 `integration_test/todo_flow_test.dart` が、メールリンクの取得、サインイン、TODO の追加と完了を一通り行います。
 
-## 7. ブランチ
+## 8. ブランチ
 
 `main` は初期コミットのままです。開発の先頭は `develop` です。GitHub の初期ブランチは `main` のままなので、画面に出す README を `develop` の内容にするなら、リポジトリ設定で既定ブランチを `develop` に変えてください。この手順では `main` へはマージしていません。
 
@@ -154,7 +166,7 @@ npm test
 4. CI が通ったら `develop` へマージする。
 5. `develop` や `main` へ機能コミットを直接 push しない。
 
-## 8. GitHub Actions の iOS ビルド
+## 9. GitHub Actions の iOS ビルド
 
 `.github/workflows/ci.yml` は、PR と `develop` / `main` への push で次を実行します。
 
@@ -178,7 +190,7 @@ Windows だけではこの配布は完結しません。
 
 統合テスト（`.github/workflows/integration.yml`）は毎 PR では動きません。Android エミュレータの起動は 15 分以上かかり、システムイメージの取得で失敗しやすいためです。Actions の「統合テスト」から手動実行でき、毎週月曜 18:00 UTC にも動きます。
 
-## 9. Codex で開発する
+## 10. Codex で開発する
 
 手順の調査メモは [codex-best-practices.md](codex-best-practices.md) です。
 
