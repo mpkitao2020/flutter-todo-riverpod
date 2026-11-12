@@ -42,112 +42,137 @@ class TodoListPage extends ConsumerWidget {
         children: [
           const _TodoQueryBar(),
           Expanded(
-            child: todos.when(
-              loading: () => const Center(
-                child: CircularProgressIndicator(key: Key('todos-loading')),
-              ),
-              error: (error, stackTrace) => Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Text('読み込みに失敗しました', key: Key('todos-error')),
-                    const SizedBox(height: 12),
-                    FilledButton(
-                      key: const Key('retry-todos'),
-                      onPressed: () => ref.invalidate(todosProvider),
-                      child: const Text('再試行'),
-                    ),
-                  ],
+            child: RefreshIndicator(
+              key: const Key('refresh-todos'),
+              onRefresh: () => _refresh(ref),
+              child: todos.when(
+                loading: () => _scrollableFill(
+                  const Center(
+                    child: CircularProgressIndicator(key: Key('todos-loading')),
+                  ),
                 ),
-              ),
-              data: (items) {
-                if (items.isEmpty) {
-                  return const Center(
+                error: (error, stackTrace) => _scrollableFill(
+                  Center(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text('まだ TODO がありません', key: Key('empty-todos')),
-                        SizedBox(height: 8),
-                        Text('右下のボタンで追加します。'),
+                        const Text('読み込みに失敗しました', key: Key('todos-error')),
+                        const SizedBox(height: 12),
+                        FilledButton(
+                          key: const Key('retry-todos'),
+                          onPressed: () => ref.invalidate(todosProvider),
+                          child: const Text('再試行'),
+                        ),
                       ],
                     ),
-                  );
-                }
-                final visible = arrangeTodos(
-                  todos: items,
-                  filter: filter,
-                  sort: sort,
-                );
-                if (visible.isEmpty) {
-                  return const Center(
-                    child: Text('該当する TODO がありません', key: Key('filtered-empty')),
-                  );
-                }
-                return ListView.separated(
-                  itemCount: visible.length,
-                  separatorBuilder: (context, index) =>
-                      const Divider(height: 1),
-                  itemBuilder: (context, index) {
-                    final todo = visible[index];
-                    return ListTile(
-                      key: Key('todo-tile-${todo.id}'),
-                      leading: Checkbox(
-                        key: Key('todo-complete-${todo.id}'),
-                        value: todo.completed,
-                        onChanged: uid == null
-                            ? null
-                            : (value) {
-                                _setCompleted(
-                                  context,
-                                  ref,
-                                  uid: uid,
-                                  id: todo.id,
-                                  completed: value ?? false,
-                                );
-                              },
-                      ),
-                      title: Text(
-                        todo.title,
-                        style: todo.completed
-                            ? const TextStyle(
-                                decoration: TextDecoration.lineThrough,
-                              )
-                            : null,
-                      ),
-                      subtitle: _dueSubtitle(context, todo, now),
-                      onTap: uid == null
-                          ? null
-                          : () => _edit(context, ref, uid, todo),
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          IconButton(
-                            key: Key('todo-edit-${todo.id}'),
-                            tooltip: '編集',
-                            onPressed: uid == null
-                                ? null
-                                : () => _edit(context, ref, uid, todo),
-                            icon: const Icon(Icons.edit_outlined),
-                          ),
-                          IconButton(
-                            key: Key('todo-delete-${todo.id}'),
-                            tooltip: '削除',
-                            onPressed: uid == null
-                                ? null
-                                : () => _delete(context, ref, uid, todo),
-                            icon: const Icon(Icons.delete_outline),
-                          ),
-                        ],
+                  ),
+                ),
+                data: (items) {
+                  if (items.isEmpty) {
+                    return _scrollableFill(
+                      const Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text('まだ TODO がありません', key: Key('empty-todos')),
+                            SizedBox(height: 8),
+                            Text('右下のボタンで追加します。'),
+                          ],
+                        ),
                       ),
                     );
-                  },
-                );
-              },
+                  }
+                  final visible = arrangeTodos(
+                    todos: items,
+                    filter: filter,
+                    sort: sort,
+                  );
+                  if (visible.isEmpty) {
+                    return _scrollableFill(
+                      const Center(
+                        child: Text(
+                          '該当する TODO がありません',
+                          key: Key('filtered-empty'),
+                        ),
+                      ),
+                    );
+                  }
+                  return ListView.separated(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    itemCount: visible.length,
+                    separatorBuilder: (context, index) =>
+                        const Divider(height: 1),
+                    itemBuilder: (context, index) {
+                      final todo = visible[index];
+                      return ListTile(
+                        key: Key('todo-tile-${todo.id}'),
+                        leading: Checkbox(
+                          key: Key('todo-complete-${todo.id}'),
+                          value: todo.completed,
+                          onChanged: uid == null
+                              ? null
+                              : (value) {
+                                  _setCompleted(
+                                    context,
+                                    ref,
+                                    uid: uid,
+                                    id: todo.id,
+                                    completed: value ?? false,
+                                  );
+                                },
+                        ),
+                        title: Text(
+                          todo.title,
+                          style: todo.completed
+                              ? const TextStyle(
+                                  decoration: TextDecoration.lineThrough,
+                                )
+                              : null,
+                        ),
+                        subtitle: _dueSubtitle(context, todo, now),
+                        onTap: uid == null
+                            ? null
+                            : () => _edit(context, ref, uid, todo),
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            IconButton(
+                              key: Key('todo-edit-${todo.id}'),
+                              tooltip: '編集',
+                              onPressed: uid == null
+                                  ? null
+                                  : () => _edit(context, ref, uid, todo),
+                              icon: const Icon(Icons.edit_outlined),
+                            ),
+                            IconButton(
+                              key: Key('todo-delete-${todo.id}'),
+                              tooltip: '削除',
+                              onPressed: uid == null
+                                  ? null
+                                  : () => _delete(context, ref, uid, todo),
+                              icon: const Icon(Icons.delete_outline),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  );
+                },
+              ),
             ),
           ),
         ],
       ),
     );
+  }
+
+  Future<void> _refresh(WidgetRef ref) async {
+    ref.invalidate(todosProvider);
+    try {
+      await ref.read(todosProvider.future);
+    } on Object {
+      // 失敗は一覧のエラー表示に任せる。
+    }
   }
 
   Future<void> _add(BuildContext context, WidgetRef ref, String uid) async {
@@ -298,6 +323,22 @@ class TodoListPage extends ConsumerWidget {
       () => ref.read(todoRepositoryProvider).deleteTodo(uid: uid, id: todo.id),
     );
   }
+}
+
+Widget _scrollableFill(Widget child) {
+  return LayoutBuilder(
+    builder: (context, constraints) {
+      return ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        children: [
+          ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            child: child,
+          ),
+        ],
+      );
+    },
+  );
 }
 
 class _TodoQueryBar extends ConsumerWidget {

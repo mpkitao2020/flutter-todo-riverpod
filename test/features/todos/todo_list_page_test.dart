@@ -56,6 +56,7 @@ void main() {
     expect(find.byKey(const Key('empty-todos')), findsOneWidget);
     expect(find.text('右下のボタンで追加します。'), findsOneWidget);
     expect(find.text('作成日が新しい順'), findsOneWidget);
+    expect(find.byKey(const Key('refresh-todos')), findsOneWidget);
   });
 
   testWidgets('追加、完了、編集、削除ができる', (tester) async {
