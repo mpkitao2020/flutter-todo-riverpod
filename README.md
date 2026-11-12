@@ -7,6 +7,7 @@
 ## ドキュメント
 
 - [セットアップと開発手順](docs/setup-guide.md)
+- [学習資料](docs/learning/README.md)
 - [Codex の使い方](docs/codex-best-practices.md)
 - エージェント向けの規約は `AGENTS.md`
 
