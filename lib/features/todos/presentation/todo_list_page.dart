@@ -78,10 +78,9 @@ class _TodoListPageState extends ConsumerState<TodoListPage> {
               key: const Key('search-todos'),
               controller: _search,
               decoration: const InputDecoration(
-                hintText: 'タイトルで検索',
+                labelText: 'タイトルで検索',
                 prefixIcon: Icon(Icons.search),
                 border: OutlineInputBorder(),
-                isDense: true,
               ),
               onChanged: (_) => setState(() {}),
             ),
@@ -155,6 +154,7 @@ class _TodoListPageState extends ConsumerState<TodoListPage> {
                         key: Key('todo-tile-${todo.id}'),
                         leading: Checkbox(
                           key: Key('todo-complete-${todo.id}'),
+                          semanticLabel: '${todo.title}を完了にする',
                           value: todo.completed,
                           onChanged: uid == null
                               ? null
