@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_todo/features/todos/domain/todo_draft.dart';
 import 'package:flutter_todo/features/todos/domain/todo_due.dart';
+import 'package:flutter_todo/l10n/app_localizations.dart';
 
 typedef DatePicker = Future<DateTime?> Function(
   BuildContext context,
@@ -72,8 +73,9 @@ class _TodoEditorDialogState extends State<_TodoEditorDialog> {
   @override
   Widget build(BuildContext context) {
     final due = _dueDate;
+    final l10n = AppLocalizations.of(context);
     return AlertDialog(
-      title: Text(widget.initialTitle.isEmpty ? 'TODO を追加' : 'TODO を編集'),
+      title: Text(widget.initialTitle.isEmpty ? l10n.addTodo : l10n.editTodo),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -81,7 +83,10 @@ class _TodoEditorDialogState extends State<_TodoEditorDialog> {
             key: const Key('todo-title-field'),
             controller: _title,
             autofocus: true,
-            decoration: InputDecoration(labelText: 'タイトル', errorText: _error),
+            decoration: InputDecoration(
+              labelText: l10n.titleLabel,
+              errorText: _error,
+            ),
             onSubmitted: (_) => _save(),
           ),
           const SizedBox(height: 12),
@@ -89,20 +94,20 @@ class _TodoEditorDialogState extends State<_TodoEditorDialog> {
             children: [
               Expanded(
                 child: Text(
-                  due == null ? '期限なし' : '期限 ${formatDueDate(due)}',
+                  due == null ? l10n.noDue : l10n.dueOn(formatDueDate(due)),
                   key: const Key('todo-due-label'),
                 ),
               ),
               TextButton(
                 key: const Key('pick-due-date-button'),
                 onPressed: _pick,
-                child: const Text('日付'),
+                child: Text(l10n.pickDate),
               ),
               if (due != null)
                 TextButton(
                   key: const Key('clear-due-date-button'),
                   onPressed: () => setState(() => _dueDate = null),
-                  child: const Text('クリア'),
+                  child: Text(l10n.clear),
                 ),
             ],
           ),
@@ -111,12 +116,12 @@ class _TodoEditorDialogState extends State<_TodoEditorDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('キャンセル'),
+          child: Text(l10n.cancel),
         ),
         FilledButton(
           key: const Key('save-todo-button'),
           onPressed: _save,
-          child: const Text('保存'),
+          child: Text(l10n.save),
         ),
       ],
     );
@@ -139,7 +144,7 @@ class _TodoEditorDialogState extends State<_TodoEditorDialog> {
   void _save() {
     final title = _title.text.trim();
     if (title.isEmpty) {
-      setState(() => _error = 'タイトルを入力してください。');
+      setState(() => _error = AppLocalizations.of(context).titleRequired);
       return;
     }
     Navigator.pop(context, TodoDraft(title: title, dueDate: _dueDate));

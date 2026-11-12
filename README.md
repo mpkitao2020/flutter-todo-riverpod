@@ -40,5 +40,6 @@ develop / staging / production は `.\scripts\run.ps1 <flavor>` です。メー�
 - 期限と、今日より前の未完了の期限切れ表示
 - すべて / 未完了 / 完了の絞り込み
 - 作成日、期限、タイトルでの並び替え
+- 画面の文言は端末の言語に従い、日本語と英語
 
 データは `users/{uid}/todos/{todoId}` です。読み書きできるのはその uid の本人だけです。

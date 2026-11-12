@@ -1,0 +1,99 @@
+{
+  "@@locale": "ja",
+  "signInLead": "パスワードのないメールリンクでサインインします。",
+  "emailLinkHelp": "送信後、受信箱を開き、届いたメールのリンクをこの端末でタップしてください。",
+  "emailLabel": "メールアドレス",
+  "sending": "送信しています",
+  "sendLink": "リンクを送信",
+  "emulatorLinkHelp": "local では、エミュレータの画面に出たリンクを貼り付けます。",
+  "emailLinkLabel": "メールリンク",
+  "completeLink": "リンクでサインイン",
+  "invalidEmail": "メールアドレスの形式が正しくありません。",
+  "linkSentEmulator": "サインイン用のリンクを送信しました。同じ端末で開いてください。",
+  "linkSentDevice": "サインイン用のリンクを送信しました。受信箱を開き、届いたメールのリンクをこの端末でタップしてください。",
+  "notEmailLink": "メールリンクではありません。",
+  "checkingAuth": "確認しています",
+  "authStateFailed": "認証状態を確認できませんでした",
+  "retry": "再試行",
+  "startupFailed": "起動に失敗しました",
+  "startupHint": "アプリを閉じて、もう一度開いてください。",
+  "signOut": "サインアウト",
+  "add": "追加",
+  "offlineBanner": "オフラインです。保存は接続後に送られます。",
+  "searchTitle": "タイトルで検索",
+  "loadFailed": "読み込みに失敗しました",
+  "emptyTodos": "まだ TODO がありません",
+  "emptyHint": "右下のボタンで追加します。",
+  "filteredEmpty": "該当する TODO がありません",
+  "completeSemantic": "{title}を完了にする",
+  "@completeSemantic": {
+    "placeholders": {
+      "title": {"type": "String"}
+    }
+  },
+  "edit": "編集",
+  "delete": "削除",
+  "signOutTitle": "サインアウトしますか",
+  "signOutBody": "この端末のサインインを終了します。",
+  "cancel": "キャンセル",
+  "saveFailed": "保存できませんでした。通信を確認して、もう一度試してください。",
+  "dueOverdue": "期限 {date}・期限切れ",
+  "@dueOverdue": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "dueOn": "期限 {date}",
+  "@dueOn": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "deleteTitle": "削除しますか",
+  "deleteBody": "「{title}」を削除します。",
+  "@deleteBody": {
+    "placeholders": {
+      "title": {"type": "String"}
+    }
+  },
+  "deletedBody": "「{title}」を削除しました",
+  "@deletedBody": {
+    "placeholders": {
+      "title": {"type": "String"}
+    }
+  },
+  "undo": "元に戻す",
+  "dueSortNote": "期限がない項目は末尾です。",
+  "filterAll": "すべて",
+  "filterIncomplete": "未完了",
+  "filterComplete": "完了",
+  "sortMenu": "並び替え",
+  "sortCreated": "作成日",
+  "sortDue": "期限",
+  "sortTitle": "タイトル",
+  "sortCreatedLabel": "作成日が新しい順",
+  "sortDueLabel": "期限が近い順",
+  "sortTitleLabel": "タイトル順",
+  "addTodo": "TODO を追加",
+  "editTodo": "TODO を編集",
+  "titleLabel": "タイトル",
+  "noDue": "期限なし",
+  "pickDate": "日付",
+  "clear": "クリア",
+  "save": "保存",
+  "titleRequired": "タイトルを入力してください。",
+  "linkExpired": "リンクの有効期限が切れています。もう一度送信してください。",
+  "linkInvalid": "リンクが無効です。もう一度送信してください。",
+  "userDisabled": "このユーザーは無効になっています。",
+  "signInFailed": "サインインに失敗しました。",
+  "pendingEmailMissing": "送信先のメールアドレスがこの端末にありません。同じ端末でもう一度送信してください。",
+  "notificationTitle": "TODO の期限",
+  "notificationBody": "「{title}」の期限です",
+  "@notificationBody": {
+    "placeholders": {
+      "title": {"type": "String"}
+    }
+  },
+  "notificationChannel": "期限",
+  "notificationChannelDescription": "TODO の期限を知らせます"
+}

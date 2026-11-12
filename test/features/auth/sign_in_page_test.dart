@@ -16,6 +16,7 @@ import 'package:flutter_todo/features/todos/domain/todo.dart';
 
 import '../todos/fake_todo_repository.dart';
 import 'fake_auth_repository.dart';
+import '../../localized_app.dart';
 
 class _SilentDueNotifications implements DueNotificationScheduler {
   @override
@@ -44,7 +45,7 @@ void main() {
           authRepositoryProvider.overrideWithValue(repository),
           emailLinkHandlerProvider.overrideWith(_SilentEmailLinkHandler.new),
         ],
-        child: const MaterialApp(home: SignInPage()),
+        child: localizedApp(home: const SignInPage()),
       ),
     );
 
@@ -76,7 +77,7 @@ void main() {
           authRepositoryProvider.overrideWithValue(FakeAuthRepository()),
           emailLinkHandlerProvider.overrideWith(_SilentEmailLinkHandler.new),
         ],
-        child: const MaterialApp(home: SignInPage()),
+        child: localizedApp(home: const SignInPage()),
       ),
     );
     expect(find.byKey(const Key('emulator-link-field')), findsNothing);
@@ -92,7 +93,7 @@ void main() {
           authRepositoryProvider.overrideWithValue(repository),
           emailLinkHandlerProvider.overrideWith(_SilentEmailLinkHandler.new),
         ],
-        child: const MaterialApp(home: SignInPage()),
+        child: localizedApp(home: const SignInPage()),
       ),
     );
     await tester.enterText(find.byKey(const Key('email-field')), 'bad');
@@ -119,7 +120,7 @@ void main() {
             _SilentDueNotifications(),
           ),
         ],
-        child: const MaterialApp(home: AuthGate()),
+        child: localizedApp(home: const AuthGate()),
       ),
     );
     await tester.pumpAndSettle();
@@ -137,7 +138,7 @@ void main() {
           authRepositoryProvider.overrideWithValue(FakeAuthRepository()),
           emailLinkHandlerProvider.overrideWith(_FailedEmailLinkHandler.new),
         ],
-        child: const MaterialApp(home: SignInPage()),
+        child: localizedApp(home: const SignInPage()),
       ),
     );
     await tester.pumpAndSettle();
@@ -154,7 +155,7 @@ void main() {
           ),
           emailLinkHandlerProvider.overrideWith(_SilentEmailLinkHandler.new),
         ],
-        child: const MaterialApp(home: AuthGate()),
+        child: localizedApp(home: const AuthGate()),
       ),
     );
     await tester.pump();
