@@ -255,24 +255,25 @@ class TodoListPage extends ConsumerWidget {
     await ref.read(authRepositoryProvider).signOut();
   }
 
-  Future<void> _save(
+  Future<bool> _save(
     BuildContext context,
     Future<void> Function() action,
   ) async {
     try {
       await action();
+      return true;
     } on Object {
-      if (!context.mounted) {
-        return;
-      }
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            '保存できませんでした。通信を確認して、もう一度試してください。',
-            key: Key('todo-save-error'),
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              '保存できませんでした。通信を確認して、もう一度試してください。',
+              key: Key('todo-save-error'),
+            ),
           ),
-        ),
-      );
+        );
+      }
+      return false;
     }
   }
 
@@ -318,9 +319,29 @@ class TodoListPage extends ConsumerWidget {
     if (confirmed != true || !context.mounted) {
       return;
     }
-    await _save(
+    final deleted = await _save(
       context,
       () => ref.read(todoRepositoryProvider).deleteTodo(uid: uid, id: todo.id),
+    );
+    if (!deleted || !context.mounted) {
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('「${todo.title}」を削除しました'),
+        action: SnackBarAction(
+          key: const Key('undo-delete-button'),
+          label: '元に戻す',
+          onPressed: () {
+            _save(
+              context,
+              () => ref
+                  .read(todoRepositoryProvider)
+                  .restoreTodo(uid: uid, todo: todo),
+            );
+          },
+        ),
+      ),
     );
   }
 }

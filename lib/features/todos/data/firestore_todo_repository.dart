@@ -71,4 +71,17 @@ class FirestoreTodoRepository implements TodoRepository {
   Future<void> deleteTodo({required String uid, required String id}) {
     return _todos(uid).doc(id).delete();
   }
+
+  @override
+  Future<void> restoreTodo({required String uid, required Todo todo}) {
+    return _todos(uid).doc(todo.id).set({
+      'title': todo.title,
+      'completed': todo.completed,
+      'dueDate': todo.dueDate == null
+          ? null
+          : Timestamp.fromDate(todo.dueDate!),
+      'createdAt': Timestamp.fromDate(todo.createdAt),
+      'updatedAt': Timestamp.fromDate(todo.updatedAt),
+    });
+  }
 }

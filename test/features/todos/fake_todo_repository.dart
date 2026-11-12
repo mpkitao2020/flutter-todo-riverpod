@@ -109,6 +109,15 @@ class FakeTodoRepository implements TodoRepository {
     items[uid]?.removeWhere((todo) => todo.id == id);
     _emit(uid);
   }
+
+  @override
+  Future<void> restoreTodo({required String uid, required Todo todo}) async {
+    _guard();
+    final list = items.putIfAbsent(uid, () => []);
+    list.removeWhere((item) => item.id == todo.id);
+    list.insert(0, todo);
+    _emit(uid);
+  }
 }
 
 class HangingTodoRepository implements TodoRepository {
@@ -141,4 +150,7 @@ class HangingTodoRepository implements TodoRepository {
 
   @override
   Future<void> deleteTodo({required String uid, required String id}) async {}
+
+  @override
+  Future<void> restoreTodo({required String uid, required Todo todo}) async {}
 }

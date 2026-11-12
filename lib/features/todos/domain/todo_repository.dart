@@ -24,4 +24,7 @@ abstract class TodoRepository {
   });
 
   Future<void> deleteTodo({required String uid, required String id});
+
+  /// 削除した TODO を同じ ID で戻す。
+  Future<void> restoreTodo({required String uid, required Todo todo});
 }
