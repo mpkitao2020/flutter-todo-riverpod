@@ -1,7 +1,9 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_todo/features/todos/domain/due_notification_time.dart';
 import 'package:flutter_todo/features/todos/domain/todo.dart';
+import 'package:flutter_todo/l10n/app_localizations.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
@@ -34,10 +36,11 @@ class LocalDueNotificationScheduler implements DueNotificationScheduler {
         continue;
       }
       final tokyo = tz.getLocation('Asia/Tokyo');
+      final messages = _notificationMessages();
       await _plugin.zonedSchedule(
         id: _notificationId(todo.id),
-        title: 'TODO の期限',
-        body: '「${todo.title}」の期限です',
+        title: messages.notificationTitle,
+        body: messages.notificationBody(todo.title),
         scheduledDate: tz.TZDateTime(
           tokyo,
           when.year,
@@ -46,13 +49,13 @@ class LocalDueNotificationScheduler implements DueNotificationScheduler {
           when.hour,
           when.minute,
         ),
-        notificationDetails: const NotificationDetails(
+        notificationDetails: NotificationDetails(
           android: AndroidNotificationDetails(
             'todo_due',
-            '期限',
-            channelDescription: 'TODO の期限を知らせます',
+            messages.notificationChannel,
+            channelDescription: messages.notificationChannelDescription,
           ),
-          iOS: DarwinNotificationDetails(),
+          iOS: const DarwinNotificationDetails(),
         ),
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       );
@@ -88,3 +91,12 @@ class LocalDueNotificationScheduler implements DueNotificationScheduler {
 int notificationIdForTodo(String id) => _notificationId(id);
 
 int _notificationId(String id) => id.hashCode & 0x7fffffff;
+
+/// 通知には画面がないので、端末の言語が英語のときだけ英語にする。
+AppLocalizations _notificationMessages() {
+  final code = PlatformDispatcher.instance.locale.languageCode;
+  if (code == 'en') {
+    return lookupAppLocalizations(const Locale('en'));
+  }
+  return lookupAppLocalizations(const Locale('ja'));
+}

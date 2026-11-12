@@ -9,6 +9,7 @@ import 'package:flutter_todo/features/todos/application/todo_providers.dart';
 import 'package:flutter_todo/features/todos/domain/todo.dart';
 import 'package:flutter_todo/features/todos/domain/todo_due.dart';
 import 'package:flutter_todo/features/todos/domain/todo_query.dart';
+import 'package:flutter_todo/l10n/app_localizations.dart';
 import 'package:flutter_todo/features/todos/presentation/todo_editor_dialog.dart';
 
 class TodoListPage extends ConsumerStatefulWidget {
@@ -43,7 +44,7 @@ class _TodoListPageState extends ConsumerState<TodoListPage> {
         actions: [
           IconButton(
             key: const Key('sign-out-button'),
-            tooltip: 'サインアウト',
+            tooltip: AppLocalizations.of(context).signOut,
             onPressed: () => _signOut(context, ref),
             icon: const Icon(Icons.logout),
           ),
@@ -51,23 +52,26 @@ class _TodoListPageState extends ConsumerState<TodoListPage> {
       ),
       floatingActionButton: FloatingActionButton(
         key: const Key('add-todo-button'),
-        tooltip: '追加',
+        tooltip: AppLocalizations.of(context).add,
         onPressed: uid == null ? null : () => _add(context, ref, uid),
         child: const Icon(Icons.add),
       ),
       body: Column(
         children: [
           if (!isOnline)
-            const Material(
-              color: Color(0xFFB71C1C),
+            Material(
+              color: const Color(0xFFB71C1C),
               child: SizedBox(
                 width: double.infinity,
                 child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
                   child: Text(
-                    'オフラインです。保存は接続後に送られます。',
-                    key: Key('offline-banner'),
-                    style: TextStyle(color: Colors.white),
+                    AppLocalizations.of(context).offlineBanner,
+                    key: const Key('offline-banner'),
+                    style: const TextStyle(color: Colors.white),
                   ),
                 ),
               ),
@@ -77,10 +81,10 @@ class _TodoListPageState extends ConsumerState<TodoListPage> {
             child: TextField(
               key: const Key('search-todos'),
               controller: _search,
-              decoration: const InputDecoration(
-                labelText: 'タイトルで検索',
-                prefixIcon: Icon(Icons.search),
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: AppLocalizations.of(context).searchTitle,
+                prefixIcon: const Icon(Icons.search),
+                border: const OutlineInputBorder(),
               ),
               onChanged: (_) => setState(() {}),
             ),
@@ -101,12 +105,15 @@ class _TodoListPageState extends ConsumerState<TodoListPage> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Text('読み込みに失敗しました', key: Key('todos-error')),
+                        Text(
+                          AppLocalizations.of(context).loadFailed,
+                          key: const Key('todos-error'),
+                        ),
                         const SizedBox(height: 12),
                         FilledButton(
                           key: const Key('retry-todos'),
                           onPressed: () => ref.invalidate(todosProvider),
-                          child: const Text('再試行'),
+                          child: Text(AppLocalizations.of(context).retry),
                         ),
                       ],
                     ),
@@ -114,14 +121,18 @@ class _TodoListPageState extends ConsumerState<TodoListPage> {
                 ),
                 data: (items) {
                   if (items.isEmpty) {
+                    final l10n = AppLocalizations.of(context);
                     return _scrollableFill(
-                      const Center(
+                      Center(
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Text('まだ TODO がありません', key: Key('empty-todos')),
-                            SizedBox(height: 8),
-                            Text('右下のボタンで追加します。'),
+                            Text(
+                              l10n.emptyTodos,
+                              key: const Key('empty-todos'),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(l10n.emptyHint),
                           ],
                         ),
                       ),
@@ -135,10 +146,10 @@ class _TodoListPageState extends ConsumerState<TodoListPage> {
                   );
                   if (visible.isEmpty) {
                     return _scrollableFill(
-                      const Center(
+                      Center(
                         child: Text(
-                          '該当する TODO がありません',
-                          key: Key('filtered-empty'),
+                          AppLocalizations.of(context).filteredEmpty,
+                          key: const Key('filtered-empty'),
                         ),
                       ),
                     );
@@ -154,7 +165,8 @@ class _TodoListPageState extends ConsumerState<TodoListPage> {
                         key: Key('todo-tile-${todo.id}'),
                         leading: Checkbox(
                           key: Key('todo-complete-${todo.id}'),
-                          semanticLabel: '${todo.title}を完了にする',
+                          semanticLabel: AppLocalizations.of(context)
+                              .completeSemantic(todo.title),
                           value: todo.completed,
                           onChanged: uid == null
                               ? null
@@ -185,7 +197,7 @@ class _TodoListPageState extends ConsumerState<TodoListPage> {
                           children: [
                             IconButton(
                               key: Key('todo-edit-${todo.id}'),
-                              tooltip: '編集',
+                              tooltip: AppLocalizations.of(context).edit,
                               onPressed: uid == null
                                   ? null
                                   : () => _edit(context, ref, uid, todo),
@@ -193,7 +205,7 @@ class _TodoListPageState extends ConsumerState<TodoListPage> {
                             ),
                             IconButton(
                               key: Key('todo-delete-${todo.id}'),
-                              tooltip: '削除',
+                              tooltip: AppLocalizations.of(context).delete,
                               onPressed: uid == null
                                   ? null
                                   : () => _delete(context, ref, uid, todo),
@@ -280,21 +292,24 @@ class _TodoListPageState extends ConsumerState<TodoListPage> {
   Future<void> _signOut(BuildContext context, WidgetRef ref) async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('サインアウトしますか'),
-        content: const Text('この端末のサインインを終了します。'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('キャンセル'),
-          ),
-          FilledButton(
-            key: const Key('confirm-sign-out-button'),
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('サインアウト'),
-          ),
-        ],
-      ),
+      builder: (context) {
+        final l10n = AppLocalizations.of(context);
+        return AlertDialog(
+          title: Text(l10n.signOutTitle),
+          content: Text(l10n.signOutBody),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(l10n.cancel),
+            ),
+            FilledButton(
+              key: const Key('confirm-sign-out-button'),
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(l10n.signOut),
+            ),
+          ],
+        );
+      },
     );
     if (confirmed != true || !context.mounted) {
       return;
@@ -312,10 +327,10 @@ class _TodoListPageState extends ConsumerState<TodoListPage> {
     } on Object {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text(
-              '保存できませんでした。通信を確認して、もう一度試してください。',
-              key: Key('todo-save-error'),
+              AppLocalizations.of(context).saveFailed,
+              key: const Key('todo-save-error'),
             ),
           ),
         );
@@ -330,8 +345,10 @@ class _TodoListPageState extends ConsumerState<TodoListPage> {
       return null;
     }
     final overdue = isOverdue(todo, now);
+    final l10n = AppLocalizations.of(context);
+    final date = formatDueDate(due);
     return Text(
-      overdue ? '期限 ${formatDueDate(due)}・期限切れ' : '期限 ${formatDueDate(due)}',
+      overdue ? l10n.dueOverdue(date) : l10n.dueOn(date),
       key: Key('todo-due-${todo.id}'),
       style: overdue
           ? TextStyle(color: Theme.of(context).colorScheme.error)
@@ -347,21 +364,24 @@ class _TodoListPageState extends ConsumerState<TodoListPage> {
   ) async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('削除しますか'),
-        content: Text('「${todo.title}」を削除します。'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('キャンセル'),
-          ),
-          FilledButton(
-            key: const Key('confirm-delete-button'),
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('削除'),
-          ),
-        ],
-      ),
+      builder: (context) {
+        final l10n = AppLocalizations.of(context);
+        return AlertDialog(
+          title: Text(l10n.deleteTitle),
+          content: Text(l10n.deleteBody(todo.title)),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(l10n.cancel),
+            ),
+            FilledButton(
+              key: const Key('confirm-delete-button'),
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(l10n.delete),
+            ),
+          ],
+        );
+      },
     );
     if (confirmed != true || !context.mounted) {
       return;
@@ -375,10 +395,10 @@ class _TodoListPageState extends ConsumerState<TodoListPage> {
     }
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('「${todo.title}」を削除しました'),
+        content: Text(AppLocalizations.of(context).deletedBody(todo.title)),
         action: SnackBarAction(
           key: const Key('undo-delete-button'),
-          label: '元に戻す',
+          label: AppLocalizations.of(context).undo,
           onPressed: () {
             _save(
               context,
@@ -391,6 +411,14 @@ class _TodoListPageState extends ConsumerState<TodoListPage> {
       ),
     );
   }
+}
+
+String _sortLabel(AppLocalizations l10n, TodoSort sort) {
+  return switch (sort) {
+    TodoSort.createdAt => l10n.sortCreatedLabel,
+    TodoSort.dueDate => l10n.sortDueLabel,
+    TodoSort.title => l10n.sortTitleLabel,
+  };
 }
 
 Widget _scrollableFill(Widget child) {
@@ -416,14 +444,15 @@ class _TodoQueryBar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final filter = ref.watch(todoListFilterProvider);
     final sort = ref.watch(todoListSortProvider);
+    final l10n = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 8, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(todoSortLabel(sort), key: const Key('todo-sort-label')),
+          Text(_sortLabel(l10n, sort), key: const Key('todo-sort-label')),
           if (sort == TodoSort.dueDate)
-            const Text('期限がない項目は末尾です。', key: Key('todo-sort-due-note')),
+            Text(l10n.dueSortNote, key: const Key('todo-sort-due-note')),
           Row(
             children: [
               Expanded(
@@ -431,15 +460,18 @@ class _TodoQueryBar extends ConsumerWidget {
                   scrollDirection: Axis.horizontal,
                   child: SegmentedButton<TodoFilter>(
                     showSelectedIcon: false,
-                    segments: const [
-                      ButtonSegment(value: TodoFilter.all, label: Text('すべて')),
+                    segments: [
+                      ButtonSegment(
+                        value: TodoFilter.all,
+                        label: Text(l10n.filterAll),
+                      ),
                       ButtonSegment(
                         value: TodoFilter.incomplete,
-                        label: Text('未完了'),
+                        label: Text(l10n.filterIncomplete),
                       ),
                       ButtonSegment(
                         value: TodoFilter.complete,
-                        label: Text('完了'),
+                        label: Text(l10n.filterComplete),
                       ),
                     ],
                     selected: {filter},
@@ -453,25 +485,25 @@ class _TodoQueryBar extends ConsumerWidget {
               ),
               PopupMenuButton<TodoSort>(
                 key: const Key('todo-sort'),
-                tooltip: '並び替え',
+                tooltip: l10n.sortMenu,
                 onSelected: (value) {
                   ref.read(todoListSortProvider.notifier).select(value);
                 },
-                itemBuilder: (context) => const [
+                itemBuilder: (context) => [
                   PopupMenuItem(
-                    key: Key('sort-created'),
+                    key: const Key('sort-created'),
                     value: TodoSort.createdAt,
-                    child: Text('作成日'),
+                    child: Text(l10n.sortCreated),
                   ),
                   PopupMenuItem(
-                    key: Key('sort-due'),
+                    key: const Key('sort-due'),
                     value: TodoSort.dueDate,
-                    child: Text('期限'),
+                    child: Text(l10n.sortDue),
                   ),
                   PopupMenuItem(
-                    key: Key('sort-title'),
+                    key: const Key('sort-title'),
                     value: TodoSort.title,
-                    child: Text('タイトル'),
+                    child: Text(l10n.sortTitle),
                   ),
                 ],
                 icon: const Icon(Icons.sort),

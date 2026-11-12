@@ -37,6 +37,7 @@ dev_dependencies:
   flutter_native_splash: ^2.4.8
 
 flutter:
+  generate: true
   uses-material-design: true
   # IDE から flavor を省略したときに local を選ぶ。dart-define は別途必要。
   default-flavor: local

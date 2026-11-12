@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_todo/core/env/app_env_provider.dart';
+import 'package:flutter_todo/l10n/app_localizations.dart';
 import 'package:flutter_todo/core/theme/app_theme.dart';
 import 'package:flutter_todo/features/auth/presentation/auth_gate.dart';
 
@@ -14,9 +15,9 @@ class TodoApp extends ConsumerWidget {
     final env = ref.watch(appEnvProvider);
     return MaterialApp(
       title: env.appName,
-      locale: const Locale('ja'),
-      supportedLocales: const [Locale('ja')],
+      supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: const [
+        AppLocalizations.delegate,
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,

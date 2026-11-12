@@ -69,6 +69,8 @@ fvm flutter build apk --debug --flavor develop --dart-define-from-file=config/de
 
 `android/key.properties.example` を `android/key.properties` にコピーし、リリース用キーストアの場所を書くと、release ビルドがその鍵を使います。ファイルが無い間はデバッグ鍵のままなので、手元の `flutter run --release` は通ります。鍵と `key.properties` はコミットしません。
 
+画面の文言は `lib/l10n/app_ja.arb` と `lib/l10n/app_en.arb` です。端末の言語が英語のときは英語、それ以外は日本語です。文言を足すときは両方の arb に同じキーを書き、`fvm flutter gen-l10n` を実行します。
+
 ## 4. Firebase CLI とエミュレータ
 
 Node.js を入れたうえで:

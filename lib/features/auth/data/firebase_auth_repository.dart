@@ -37,11 +37,17 @@ class FirebaseAuthRepository implements AuthRepository {
   @override
   Future<void> completeSignIn(String emailLink) async {
     if (!isSignInLink(emailLink)) {
-      throw const AuthFailure('メールリンクではありません。');
+      throw const AuthFailure(
+        'メールリンクではありません。',
+        kind: AuthFailureKind.notEmailLink,
+      );
     }
     final email = await pendingEmail.read();
     if (email == null || email.isEmpty) {
-      throw const AuthFailure('送信先のメールアドレスがこの端末にありません。同じ端末でもう一度送信してください。');
+      throw const AuthFailure(
+        '送信先のメールアドレスがこの端末にありません。同じ端末でもう一度送信してください。',
+        kind: AuthFailureKind.pendingEmailMissing,
+      );
     }
     await auth.signInWithEmailLink(email: email, emailLink: emailLink);
     await pendingEmail.clear();

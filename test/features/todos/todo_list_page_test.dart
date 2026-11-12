@@ -16,6 +16,7 @@ import 'package:flutter_todo/features/todos/domain/todo_repository.dart';
 import 'package:flutter_todo/features/todos/presentation/todo_list_page.dart';
 
 import 'fake_todo_repository.dart';
+import '../../localized_app.dart';
 
 class _SilentDueNotifications implements DueNotificationScheduler {
   @override
@@ -40,6 +41,7 @@ Future<void> _pump(
   WidgetTester tester, {
   required TodoRepository repository,
   Clock? clock,
+  Locale locale = const Locale('ja'),
 }) {
   return tester.pumpWidget(
     ProviderScope(
@@ -56,7 +58,7 @@ Future<void> _pump(
         ),
         if (clock != null) clockProvider.overrideWithValue(clock),
       ],
-      child: const MaterialApp(home: TodoListPage()),
+      child: localizedApp(home: const TodoListPage(), locale: locale),
     ),
   );
 }
@@ -236,7 +238,7 @@ void main() {
             _SilentDueNotifications(),
           ),
         ],
-        child: const MaterialApp(home: TodoListPage()),
+        child: localizedApp(home: const TodoListPage()),
       ),
     );
     await tester.pumpAndSettle();
@@ -276,5 +278,16 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('期限が近い順'), findsOneWidget);
     expect(find.text('期限がない項目は末尾です。'), findsOneWidget);
+  });
+
+  testWidgets('英語では検索欄のラベルが変わる', (tester) async {
+    await _pump(
+      tester,
+      repository: FakeTodoRepository(),
+      locale: const Locale('en'),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Search by title'), findsOneWidget);
+    expect(find.text('No TODOs yet'), findsOneWidget);
   });
 }

@@ -4,6 +4,7 @@ import 'package:flutter_todo/core/env/app_env_provider.dart';
 import 'package:flutter_todo/features/auth/application/auth_providers.dart';
 import 'package:flutter_todo/features/auth/domain/auth_error_message.dart';
 import 'package:flutter_todo/features/auth/domain/email_address.dart';
+import 'package:flutter_todo/l10n/app_localizations.dart';
 
 class SignInPage extends ConsumerStatefulWidget {
   const SignInPage({super.key});
@@ -30,24 +31,19 @@ class _SignInPageState extends ConsumerState<SignInPage> {
     final env = ref.watch(appEnvProvider);
     final linkState = ref.watch(emailLinkHandlerProvider);
     final linkError = linkState.hasError && linkState.error != null
-        ? authErrorMessage(linkState.error!)
+        ? authErrorMessage(linkState.error!, l10n: AppLocalizations.of(context))
         : null;
     final shown = _message ?? linkError;
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(env.appName)),
       body: ListView(
         padding: const EdgeInsets.all(24),
         children: [
-          Text(
-            'パスワードのないメールリンクでサインインします。',
-            style: Theme.of(context).textTheme.bodyLarge,
-          ),
+          Text(l10n.signInLead, style: Theme.of(context).textTheme.bodyLarge),
           const SizedBox(height: 16),
           if (!env.useEmulator) ...[
-            const Text(
-              '送信後、受信箱を開き、届いたメールのリンクをこの端末でタップしてください。',
-              key: Key('email-link-help'),
-            ),
+            Text(l10n.emailLinkHelp, key: const Key('email-link-help')),
             const SizedBox(height: 16),
           ],
           TextField(
@@ -55,9 +51,9 @@ class _SignInPageState extends ConsumerState<SignInPage> {
             controller: _email,
             keyboardType: TextInputType.emailAddress,
             autofillHints: const [AutofillHints.email],
-            decoration: const InputDecoration(
-              labelText: 'メールアドレス',
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: l10n.emailLabel,
+              border: const OutlineInputBorder(),
             ),
             onSubmitted: (_) => _send(),
           ),
@@ -65,28 +61,25 @@ class _SignInPageState extends ConsumerState<SignInPage> {
           FilledButton(
             key: const Key('send-link-button'),
             onPressed: _busy ? null : _send,
-            child: Text(_busy ? '送信しています' : 'リンクを送信'),
+            child: Text(_busy ? l10n.sending : l10n.sendLink),
           ),
           if (env.useEmulator) ...[
             const SizedBox(height: 24),
-            Text(
-              'local では、エミュレータの画面に出たリンクを貼り付けます。',
-              key: const Key('emulator-link-help'),
-            ),
+            Text(l10n.emulatorLinkHelp, key: const Key('emulator-link-help')),
             const SizedBox(height: 8),
             TextField(
               key: const Key('emulator-link-field'),
               controller: _link,
-              decoration: const InputDecoration(
-                labelText: 'メールリンク',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: l10n.emailLinkLabel,
+                border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 12),
             OutlinedButton(
               key: const Key('complete-link-button'),
               onPressed: _busy ? null : _completePasted,
-              child: const Text('リンクでサインイン'),
+              child: Text(l10n.completeLink),
             ),
           ],
           if (shown != null) ...[
@@ -101,7 +94,7 @@ class _SignInPageState extends ConsumerState<SignInPage> {
   Future<void> _send() async {
     final email = _email.text.trim();
     if (!looksLikeEmail(email)) {
-      setState(() => _message = 'メールアドレスの形式が正しくありません。');
+      setState(() => _message = AppLocalizations.of(context).invalidEmail);
       return;
     }
     setState(() {
@@ -114,16 +107,20 @@ class _SignInPageState extends ConsumerState<SignInPage> {
         return;
       }
       final useEmulator = ref.read(appEnvProvider).useEmulator;
+      final l10n = AppLocalizations.of(context);
       setState(() {
-        _message = useEmulator
-            ? 'サインイン用のリンクを送信しました。同じ端末で開いてください。'
-            : 'サインイン用のリンクを送信しました。受信箱を開き、届いたメールのリンクをこの端末でタップしてください。';
+        _message = useEmulator ? l10n.linkSentEmulator : l10n.linkSentDevice;
       });
     } catch (error) {
       if (!mounted) {
         return;
       }
-      setState(() => _message = authErrorMessage(error));
+      setState(
+        () => _message = authErrorMessage(
+          error,
+          l10n: AppLocalizations.of(context),
+        ),
+      );
     } finally {
       if (mounted) {
         setState(() => _busy = false);
@@ -135,7 +132,7 @@ class _SignInPageState extends ConsumerState<SignInPage> {
     final link = _link.text.trim();
     final repository = ref.read(authRepositoryProvider);
     if (!repository.isSignInLink(link)) {
-      setState(() => _message = 'メールリンクではありません。');
+      setState(() => _message = AppLocalizations.of(context).notEmailLink);
       return;
     }
     setState(() {
@@ -148,7 +145,12 @@ class _SignInPageState extends ConsumerState<SignInPage> {
       if (!mounted) {
         return;
       }
-      setState(() => _message = authErrorMessage(error));
+      setState(
+        () => _message = authErrorMessage(
+          error,
+          l10n: AppLocalizations.of(context),
+        ),
+      );
     } finally {
       if (mounted) {
         setState(() => _busy = false);
