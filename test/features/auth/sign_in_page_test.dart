@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_todo/core/env/app_env.dart';
 import 'package:flutter_todo/core/env/app_env_provider.dart';
 import 'package:flutter_todo/features/auth/application/auth_providers.dart';
+import 'package:flutter_todo/features/auth/domain/auth_failure.dart';
 import 'package:flutter_todo/features/auth/domain/auth_user.dart';
 import 'package:flutter_todo/features/auth/presentation/auth_gate.dart';
 import 'package:flutter_todo/features/auth/presentation/sign_in_page.dart';
@@ -17,6 +18,13 @@ class _SilentEmailLinkHandler extends EmailLinkHandler {
   Future<void> build() async {}
 }
 
+class _FailedEmailLinkHandler extends EmailLinkHandler {
+  @override
+  Future<void> build() async {
+    throw const AuthFailure('リンクの有効期限が切れています。もう一度送信してください。');
+  }
+}
+
 void main() {
   testWidgets('リンクを送信し、local では貼り付け欄が出る', (tester) async {
     final repository = FakeAuthRepository();
@@ -25,6 +33,7 @@ void main() {
         overrides: [
           appEnvProvider.overrideWithValue(AppEnv.local),
           authRepositoryProvider.overrideWithValue(repository),
+          emailLinkHandlerProvider.overrideWith(_SilentEmailLinkHandler.new),
         ],
         child: const MaterialApp(home: SignInPage()),
       ),
@@ -56,11 +65,13 @@ void main() {
         overrides: [
           appEnvProvider.overrideWithValue(AppEnv.develop),
           authRepositoryProvider.overrideWithValue(FakeAuthRepository()),
+          emailLinkHandlerProvider.overrideWith(_SilentEmailLinkHandler.new),
         ],
         child: const MaterialApp(home: SignInPage()),
       ),
     );
     expect(find.byKey(const Key('emulator-link-field')), findsNothing);
+    expect(find.byKey(const Key('email-link-help')), findsOneWidget);
   });
 
   testWidgets('未入力に近いメールは送らない', (tester) async {
@@ -70,6 +81,7 @@ void main() {
         overrides: [
           appEnvProvider.overrideWithValue(AppEnv.develop),
           authRepositoryProvider.overrideWithValue(repository),
+          emailLinkHandlerProvider.overrideWith(_SilentEmailLinkHandler.new),
         ],
         child: const MaterialApp(home: SignInPage()),
       ),
@@ -101,5 +113,40 @@ void main() {
     expect(find.text('TODO Stg'), findsOneWidget);
     expect(find.byKey(const Key('empty-todos')), findsOneWidget);
     expect(find.byKey(const Key('sign-out-button')), findsOneWidget);
+    expect(find.text('作成日が新しい順'), findsOneWidget);
+  });
+
+  testWidgets('メールリンクの失敗をログイン画面に出す', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appEnvProvider.overrideWithValue(AppEnv.develop),
+          authRepositoryProvider.overrideWithValue(FakeAuthRepository()),
+          emailLinkHandlerProvider.overrideWith(_FailedEmailLinkHandler.new),
+        ],
+        child: const MaterialApp(home: SignInPage()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('リンクの有効期限が切れています。もう一度送信してください。'), findsOneWidget);
+  });
+
+  testWidgets('認証状態の失敗では再試行を出す', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appEnvProvider.overrideWithValue(AppEnv.local),
+          authUserProvider.overrideWith(
+            (ref) => Stream<AuthUser?>.error(Exception('offline')),
+          ),
+          emailLinkHandlerProvider.overrideWith(_SilentEmailLinkHandler.new),
+        ],
+        child: const MaterialApp(home: AuthGate()),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(find.byKey(const Key('retry-auth')), findsOneWidget);
+    expect(find.text('認証状態を確認できませんでした'), findsOneWidget);
   });
 }

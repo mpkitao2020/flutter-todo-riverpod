@@ -15,11 +15,32 @@ class AuthGate extends ConsumerWidget {
     return auth.when(
       loading: () => const Scaffold(
         body: Center(
-          child: CircularProgressIndicator(key: Key('auth-loading')),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CircularProgressIndicator(key: Key('auth-loading')),
+              SizedBox(height: 12),
+              Text('確認しています'),
+            ],
+          ),
         ),
       ),
-      error: (error, stackTrace) =>
-          const Scaffold(body: Center(child: Text('認証状態を確認できませんでした'))),
+      error: (error, stackTrace) => Scaffold(
+        body: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('認証状態を確認できませんでした', key: Key('auth-error')),
+              const SizedBox(height: 12),
+              FilledButton(
+                key: const Key('retry-auth'),
+                onPressed: () => ref.invalidate(authUserProvider),
+                child: const Text('再試行'),
+              ),
+            ],
+          ),
+        ),
+      ),
       data: (user) => user == null ? const SignInPage() : const TodoListPage(),
     );
   }

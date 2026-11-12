@@ -65,7 +65,7 @@ final class AuthUserProvider
     : super(
         from: null,
         argument: null,
-        retry: null,
+        retry: noProviderRetry,
         name: r'authUserProvider',
         isAutoDispose: false,
         dependencies: <ProviderOrFamily>[authRepositoryProvider],
@@ -93,7 +93,7 @@ final class AuthUserProvider
   }
 }
 
-String _$authUserHash() => r'8117f7e5b07bd3aa20e20dbe458e32f0105a8c9e';
+String _$authUserHash() => r'cc38d35bebd2c8ce68bb9785cc083a66767bbbf9';
 
 @ProviderFor(appLinkSource)
 final appLinkSourceProvider = AppLinkSourceProvider._();

@@ -4,9 +4,10 @@ import 'package:flutter_todo/features/todos/domain/todo.dart';
 import 'package:flutter_todo/features/todos/domain/todo_repository.dart';
 
 class FakeTodoRepository implements TodoRepository {
-  FakeTodoRepository({this.error});
+  FakeTodoRepository({this.error, this.mutationError});
 
   Object? error;
+  Object? mutationError;
   final items = <String, List<Todo>>{};
   final _controllers = <String, StreamController<List<Todo>>>{};
   var _nextId = 1;
@@ -34,12 +35,20 @@ class FakeTodoRepository implements TodoRepository {
     _controllers[uid]?.add(List.unmodifiable(items[uid] ?? const []));
   }
 
+  void _guard() {
+    final failure = mutationError;
+    if (failure != null) {
+      throw failure;
+    }
+  }
+
   @override
   Future<void> addTodo({
     required String uid,
     required String title,
     DateTime? dueDate,
   }) async {
+    _guard();
     final now = DateTime.utc(2026, 1, 1);
     final list = items.putIfAbsent(uid, () => []);
     list.insert(
@@ -62,6 +71,7 @@ class FakeTodoRepository implements TodoRepository {
     required String title,
     required DateTime? dueDate,
   }) async {
+    _guard();
     final list = items[uid];
     if (list == null) {
       return;
@@ -80,6 +90,7 @@ class FakeTodoRepository implements TodoRepository {
     required String id,
     required bool completed,
   }) async {
+    _guard();
     final list = items[uid];
     if (list == null) {
       return;
@@ -94,6 +105,7 @@ class FakeTodoRepository implements TodoRepository {
 
   @override
   Future<void> deleteTodo({required String uid, required String id}) async {
+    _guard();
     items[uid]?.removeWhere((todo) => todo.id == id);
     _emit(uid);
   }

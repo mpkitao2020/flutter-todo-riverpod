@@ -18,7 +18,14 @@ AuthRepository authRepository(Ref ref) {
   );
 }
 
-@Riverpod(keepAlive: true, dependencies: [authRepository])
+/// 失敗した認証状態を、自動再試行で読み込み中のままにしない。
+Duration? noProviderRetry(int retryCount, Object error) => null;
+
+@Riverpod(
+  keepAlive: true,
+  dependencies: [authRepository],
+  retry: noProviderRetry,
+)
 Stream<AuthUser?> authUser(Ref ref) {
   return ref.watch(authRepositoryProvider).watchUser();
 }
