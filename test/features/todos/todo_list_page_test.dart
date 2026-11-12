@@ -62,6 +62,15 @@ Future<void> _pump(
 }
 
 void main() {
+  testWidgets('タップ領域と読み上げ名を満たす', (tester) async {
+    final repository = FakeTodoRepository();
+    await repository.addTodo(uid: 'user-1', title: '牛乳');
+    await _pump(tester, repository: repository);
+    await tester.pumpAndSettle();
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+  });
+
   testWidgets('空のときは案内を出す', (tester) async {
     await _pump(tester, repository: FakeTodoRepository());
     await tester.pumpAndSettle();
