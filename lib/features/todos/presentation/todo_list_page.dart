@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_todo/core/env/app_env_provider.dart';
+import 'package:flutter_todo/core/network/network_status_provider.dart';
 import 'package:flutter_todo/features/auth/application/auth_providers.dart';
 import 'package:flutter_todo/core/time/clock_provider.dart';
 import 'package:flutter_todo/features/todos/application/todo_providers.dart';
@@ -28,6 +29,7 @@ class _TodoListPageState extends ConsumerState<TodoListPage> {
   @override
   Widget build(BuildContext context) {
     final env = ref.watch(appEnvProvider);
+    final isOnline = ref.watch(onlineProvider).value ?? true;
     final todos = ref.watch(todosProvider);
     final uid = ref.watch(authUserProvider).asData?.value?.uid;
     final now = ref.watch(clockProvider).now();
@@ -53,6 +55,21 @@ class _TodoListPageState extends ConsumerState<TodoListPage> {
       ),
       body: Column(
         children: [
+          if (!isOnline)
+            const Material(
+              color: Color(0xFFB71C1C),
+              child: SizedBox(
+                width: double.infinity,
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  child: Text(
+                    'オフラインです。保存は接続後に送られます。',
+                    key: Key('offline-banner'),
+                    style: TextStyle(color: Colors.white),
+                  ),
+                ),
+              ),
+            ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
             child: TextField(

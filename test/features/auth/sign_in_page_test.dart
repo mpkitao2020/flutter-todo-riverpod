@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_todo/core/env/app_env.dart';
+import 'package:flutter_todo/core/network/network_status_provider.dart';
 import 'package:flutter_todo/core/env/app_env_provider.dart';
 import 'package:flutter_todo/features/auth/application/auth_providers.dart';
 import 'package:flutter_todo/features/auth/domain/auth_failure.dart';
@@ -105,6 +106,7 @@ void main() {
           ),
           emailLinkHandlerProvider.overrideWith(_SilentEmailLinkHandler.new),
           todoRepositoryProvider.overrideWithValue(FakeTodoRepository()),
+          onlineProvider.overrideWith((ref) => Stream.value(true)),
         ],
         child: const MaterialApp(home: AuthGate()),
       ),
