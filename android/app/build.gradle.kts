@@ -1,3 +1,6 @@
+import java.util.Properties
+import java.io.FileInputStream
+
 plugins {
     id("com.android.application")
     // Flutter Gradle Plugin は Android と Kotlin の後に適用する。
@@ -25,10 +28,32 @@ android {
         versionName = flutter.versionName
     }
 
+    val keyProperties = Properties()
+    val keyPropertiesFile = rootProject.file("key.properties")
+    val hasReleaseKeystore = keyPropertiesFile.exists()
+    if (hasReleaseKeystore) {
+        keyProperties.load(FileInputStream(keyPropertiesFile))
+    }
+
+    signingConfigs {
+        if (hasReleaseKeystore) {
+            create("release") {
+                keyAlias = keyProperties.getProperty("keyAlias")
+                keyPassword = keyProperties.getProperty("keyPassword")
+                storeFile = file(keyProperties.getProperty("storeFile"))
+                storePassword = keyProperties.getProperty("storePassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // リリース署名は未設定。デバッグ鍵で flutter run --release できる状態にしておく。
-            signingConfig = signingConfigs.getByName("debug")
+            // key.properties が無い間はデバッグ鍵で flutter run --release できる。
+            signingConfig = if (hasReleaseKeystore) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
         }
     }
 

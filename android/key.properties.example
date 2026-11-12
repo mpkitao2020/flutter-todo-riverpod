@@ -1,0 +1,5 @@
+# コピーして android/key.properties にする。key.properties はコミットしない。
+storePassword=パスワード
+keyPassword=パスワード
+keyAlias=upload
+storeFile=../upload-keystore.jks

@@ -67,7 +67,7 @@ keytool -list -v -alias androiddebugkey -keystore "$env:USERPROFILE\.android\deb
 fvm flutter build apk --debug --flavor develop --dart-define-from-file=config/develop.json
 ```
 
-リリース署名は入れていません。`release` ビルドはデバッグ鍵に落ちます。配布用の鍵は別途作り、リポジトリには置かないでください。
+`android/key.properties.example` を `android/key.properties` にコピーし、リリース用キーストアの場所を書くと、release ビルドがその鍵を使います。ファイルが無い間はデバッグ鍵のままなので、手元の `flutter run --release` は通ります。鍵と `key.properties` はコミットしません。
 
 ## 4. Firebase CLI とエミュレータ
 

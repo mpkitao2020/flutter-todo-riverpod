@@ -69,4 +69,12 @@ void main() {
       expect(pbxproj, contains('APP_DISPLAY_NAME = "${env.appName}";'));
     }
   });
+
+  test('リリース署名は key.properties があるときだけ使う', () {
+    final gradle = File('android/app/build.gradle.kts').readAsStringSync();
+    final example = File('android/key.properties.example').readAsStringSync();
+    expect(gradle, contains('key.properties'));
+    expect(gradle, contains('signingConfigs.getByName("debug")'));
+    expect(example, contains('storeFile='));
+  });
 }
