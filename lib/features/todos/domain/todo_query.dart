@@ -18,14 +18,17 @@ List<Todo> arrangeTodos({
   required List<Todo> todos,
   required TodoFilter filter,
   required TodoSort sort,
+  String query = '',
 }) {
+  final needle = query.trim();
   final filtered = [
     for (final todo in todos)
       if (switch (filter) {
-        TodoFilter.all => true,
-        TodoFilter.incomplete => !todo.completed,
-        TodoFilter.complete => todo.completed,
-      })
+            TodoFilter.all => true,
+            TodoFilter.incomplete => !todo.completed,
+            TodoFilter.complete => todo.completed,
+          } &&
+          (needle.isEmpty || todo.title.contains(needle)))
         todo,
   ];
   final sorted = [...filtered];

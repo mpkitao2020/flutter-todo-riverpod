@@ -9,11 +9,24 @@ import 'package:flutter_todo/features/todos/domain/todo_due.dart';
 import 'package:flutter_todo/features/todos/domain/todo_query.dart';
 import 'package:flutter_todo/features/todos/presentation/todo_editor_dialog.dart';
 
-class TodoListPage extends ConsumerWidget {
+class TodoListPage extends ConsumerStatefulWidget {
   const TodoListPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<TodoListPage> createState() => _TodoListPageState();
+}
+
+class _TodoListPageState extends ConsumerState<TodoListPage> {
+  final _search = TextEditingController();
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final env = ref.watch(appEnvProvider);
     final todos = ref.watch(todosProvider);
     final uid = ref.watch(authUserProvider).asData?.value?.uid;
@@ -40,6 +53,20 @@ class TodoListPage extends ConsumerWidget {
       ),
       body: Column(
         children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: TextField(
+              key: const Key('search-todos'),
+              controller: _search,
+              decoration: const InputDecoration(
+                hintText: 'タイトルで検索',
+                prefixIcon: Icon(Icons.search),
+                border: OutlineInputBorder(),
+                isDense: true,
+              ),
+              onChanged: (_) => setState(() {}),
+            ),
+          ),
           const _TodoQueryBar(),
           Expanded(
             child: RefreshIndicator(
@@ -86,6 +113,7 @@ class TodoListPage extends ConsumerWidget {
                     todos: items,
                     filter: filter,
                     sort: sort,
+                    query: _search.text,
                   );
                   if (visible.isEmpty) {
                     return _scrollableFill(

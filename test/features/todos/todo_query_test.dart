@@ -40,6 +40,27 @@ void main() {
   );
   final todos = [banana, candy, milk];
 
+  test('タイトルの一部で検索する', () {
+    expect(
+      arrangeTodos(
+        todos: todos,
+        filter: TodoFilter.all,
+        sort: TodoSort.createdAt,
+        query: '牛',
+      ).map((todo) => todo.id),
+      ['m'],
+    );
+    expect(
+      arrangeTodos(
+        todos: todos,
+        filter: TodoFilter.all,
+        sort: TodoSort.createdAt,
+        query: '  ',
+      ).map((todo) => todo.id),
+      ['m', 'b', 'a'],
+    );
+  });
+
   test('未完了と完了で絞る', () {
     expect(
       arrangeTodos(
