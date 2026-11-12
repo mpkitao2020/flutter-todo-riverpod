@@ -199,6 +199,18 @@ void main() {
     expect(find.text('牛乳'), findsOneWidget);
   });
 
+  testWidgets('タイトルで検索できる', (tester) async {
+    final repository = FakeTodoRepository();
+    await repository.addTodo(uid: 'user-1', title: '牛乳');
+    await repository.addTodo(uid: 'user-1', title: 'パン');
+    await _pump(tester, repository: repository);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('search-todos')), '牛');
+    await tester.pumpAndSettle();
+    expect(find.text('牛乳'), findsOneWidget);
+    expect(find.text('パン'), findsNothing);
+  });
+
   testWidgets('保存に失敗したら知らせる', (tester) async {
     final repository = FakeTodoRepository(mutationError: Exception('offline'));
     await _pump(tester, repository: repository);
