@@ -27,7 +27,7 @@ class TodoListPage extends ConsumerWidget {
           IconButton(
             key: const Key('sign-out-button'),
             tooltip: 'サインアウト',
-            onPressed: () => ref.read(authRepositoryProvider).signOut(),
+            onPressed: () => _signOut(context, ref),
             icon: const Icon(Icons.logout),
           ),
         ],
@@ -63,7 +63,14 @@ class TodoListPage extends ConsumerWidget {
               data: (items) {
                 if (items.isEmpty) {
                   return const Center(
-                    child: Text('まだ TODO がありません', key: Key('empty-todos')),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text('まだ TODO がありません', key: Key('empty-todos')),
+                        SizedBox(height: 8),
+                        Text('右下のボタンで追加します。'),
+                      ],
+                    ),
                   );
                 }
                 final visible = arrangeTodos(
@@ -90,13 +97,13 @@ class TodoListPage extends ConsumerWidget {
                         onChanged: uid == null
                             ? null
                             : (value) {
-                                ref
-                                    .read(todoRepositoryProvider)
-                                    .setCompleted(
-                                      uid: uid,
-                                      id: todo.id,
-                                      completed: value ?? false,
-                                    );
+                                _setCompleted(
+                                  context,
+                                  ref,
+                                  uid: uid,
+                                  id: todo.id,
+                                  completed: value ?? false,
+                                );
                               },
                       ),
                       title: Text(
@@ -111,13 +118,26 @@ class TodoListPage extends ConsumerWidget {
                       onTap: uid == null
                           ? null
                           : () => _edit(context, ref, uid, todo),
-                      trailing: IconButton(
-                        key: Key('todo-delete-${todo.id}'),
-                        tooltip: '削除',
-                        onPressed: uid == null
-                            ? null
-                            : () => _delete(context, ref, uid, todo),
-                        icon: const Icon(Icons.delete_outline),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          IconButton(
+                            key: Key('todo-edit-${todo.id}'),
+                            tooltip: '編集',
+                            onPressed: uid == null
+                                ? null
+                                : () => _edit(context, ref, uid, todo),
+                            icon: const Icon(Icons.edit_outlined),
+                          ),
+                          IconButton(
+                            key: Key('todo-delete-${todo.id}'),
+                            tooltip: '削除',
+                            onPressed: uid == null
+                                ? null
+                                : () => _delete(context, ref, uid, todo),
+                            icon: const Icon(Icons.delete_outline),
+                          ),
+                        ],
                       ),
                     );
                   },
@@ -132,12 +152,15 @@ class TodoListPage extends ConsumerWidget {
 
   Future<void> _add(BuildContext context, WidgetRef ref, String uid) async {
     final draft = await showTodoEditor(context);
-    if (draft == null) {
+    if (draft == null || !context.mounted) {
       return;
     }
-    await ref
-        .read(todoRepositoryProvider)
-        .addTodo(uid: uid, title: draft.title, dueDate: draft.dueDate);
+    await _save(
+      context,
+      () => ref
+          .read(todoRepositoryProvider)
+          .addTodo(uid: uid, title: draft.title, dueDate: draft.dueDate),
+    );
   }
 
   Future<void> _edit(
@@ -151,17 +174,81 @@ class TodoListPage extends ConsumerWidget {
       initialTitle: todo.title,
       initialDueDate: todo.dueDate,
     );
-    if (draft == null) {
+    if (draft == null || !context.mounted) {
       return;
     }
-    await ref
-        .read(todoRepositoryProvider)
-        .updateDetails(
-          uid: uid,
-          id: todo.id,
-          title: draft.title,
-          dueDate: draft.dueDate,
-        );
+    await _save(
+      context,
+      () => ref
+          .read(todoRepositoryProvider)
+          .updateDetails(
+            uid: uid,
+            id: todo.id,
+            title: draft.title,
+            dueDate: draft.dueDate,
+          ),
+    );
+  }
+
+  Future<void> _setCompleted(
+    BuildContext context,
+    WidgetRef ref, {
+    required String uid,
+    required String id,
+    required bool completed,
+  }) {
+    return _save(
+      context,
+      () => ref
+          .read(todoRepositoryProvider)
+          .setCompleted(uid: uid, id: id, completed: completed),
+    );
+  }
+
+  Future<void> _signOut(BuildContext context, WidgetRef ref) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('サインアウトしますか'),
+        content: const Text('この端末のサインインを終了します。'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('キャンセル'),
+          ),
+          FilledButton(
+            key: const Key('confirm-sign-out-button'),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('サインアウト'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) {
+      return;
+    }
+    await ref.read(authRepositoryProvider).signOut();
+  }
+
+  Future<void> _save(
+    BuildContext context,
+    Future<void> Function() action,
+  ) async {
+    try {
+      await action();
+    } on Object {
+      if (!context.mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            '保存できませんでした。通信を確認して、もう一度試してください。',
+            key: Key('todo-save-error'),
+          ),
+        ),
+      );
+    }
   }
 
   Widget? _dueSubtitle(BuildContext context, Todo todo, DateTime now) {
@@ -203,10 +290,13 @@ class TodoListPage extends ConsumerWidget {
         ],
       ),
     );
-    if (confirmed != true) {
+    if (confirmed != true || !context.mounted) {
       return;
     }
-    await ref.read(todoRepositoryProvider).deleteTodo(uid: uid, id: todo.id);
+    await _save(
+      context,
+      () => ref.read(todoRepositoryProvider).deleteTodo(uid: uid, id: todo.id),
+    );
   }
 }
 
@@ -216,54 +306,68 @@ class _TodoQueryBar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final filter = ref.watch(todoListFilterProvider);
+    final sort = ref.watch(todoListSortProvider);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 8, 0),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: SegmentedButton<TodoFilter>(
-                showSelectedIcon: false,
-                segments: const [
-                  ButtonSegment(value: TodoFilter.all, label: Text('すべて')),
-                  ButtonSegment(
-                    value: TodoFilter.incomplete,
-                    label: Text('未完了'),
+          Text(todoSortLabel(sort), key: const Key('todo-sort-label')),
+          if (sort == TodoSort.dueDate)
+            const Text('期限がない項目は末尾です。', key: Key('todo-sort-due-note')),
+          Row(
+            children: [
+              Expanded(
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: SegmentedButton<TodoFilter>(
+                    showSelectedIcon: false,
+                    segments: const [
+                      ButtonSegment(value: TodoFilter.all, label: Text('すべて')),
+                      ButtonSegment(
+                        value: TodoFilter.incomplete,
+                        label: Text('未完了'),
+                      ),
+                      ButtonSegment(
+                        value: TodoFilter.complete,
+                        label: Text('完了'),
+                      ),
+                    ],
+                    selected: {filter},
+                    onSelectionChanged: (value) {
+                      ref
+                          .read(todoListFilterProvider.notifier)
+                          .select(value.first);
+                    },
                   ),
-                  ButtonSegment(value: TodoFilter.complete, label: Text('完了')),
-                ],
-                selected: {filter},
-                onSelectionChanged: (value) {
-                  ref.read(todoListFilterProvider.notifier).select(value.first);
+                ),
+              ),
+              PopupMenuButton<TodoSort>(
+                key: const Key('todo-sort'),
+                tooltip: '並び替え',
+                onSelected: (value) {
+                  ref.read(todoListSortProvider.notifier).select(value);
                 },
-              ),
-            ),
-          ),
-          PopupMenuButton<TodoSort>(
-            key: const Key('todo-sort'),
-            tooltip: '並び替え',
-            onSelected: (value) {
-              ref.read(todoListSortProvider.notifier).select(value);
-            },
-            itemBuilder: (context) => const [
-              PopupMenuItem(
-                key: Key('sort-created'),
-                value: TodoSort.createdAt,
-                child: Text('作成日'),
-              ),
-              PopupMenuItem(
-                key: Key('sort-due'),
-                value: TodoSort.dueDate,
-                child: Text('期限'),
-              ),
-              PopupMenuItem(
-                key: Key('sort-title'),
-                value: TodoSort.title,
-                child: Text('タイトル'),
+                itemBuilder: (context) => const [
+                  PopupMenuItem(
+                    key: Key('sort-created'),
+                    value: TodoSort.createdAt,
+                    child: Text('作成日'),
+                  ),
+                  PopupMenuItem(
+                    key: Key('sort-due'),
+                    value: TodoSort.dueDate,
+                    child: Text('期限'),
+                  ),
+                  PopupMenuItem(
+                    key: Key('sort-title'),
+                    value: TodoSort.title,
+                    child: Text('タイトル'),
+                  ),
+                ],
+                icon: const Icon(Icons.sort),
               ),
             ],
-            icon: const Icon(Icons.sort),
           ),
         ],
       ),

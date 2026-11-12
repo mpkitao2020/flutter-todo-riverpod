@@ -6,5 +6,6 @@ void main() {
     await tester.pumpWidget(const StartupErrorApp(message: '接続できませんでした'));
     expect(find.text('起動に失敗しました'), findsOneWidget);
     expect(find.text('接続できませんでした'), findsOneWidget);
+    expect(find.text('アプリを閉じて、もう一度開いてください。'), findsOneWidget);
   });
 }

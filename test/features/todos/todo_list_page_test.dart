@@ -54,6 +54,8 @@ void main() {
     await _pump(tester, repository: FakeTodoRepository());
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('empty-todos')), findsOneWidget);
+    expect(find.text('右下のボタンで追加します。'), findsOneWidget);
+    expect(find.text('作成日が新しい順'), findsOneWidget);
   });
 
   testWidgets('追加、完了、編集、削除ができる', (tester) async {
@@ -178,5 +180,29 @@ void main() {
         .map((tile) => (tile.title! as Text).data)
         .toList();
     expect(titles, ['あめ', '牛乳']);
+    expect(find.text('タイトル順'), findsOneWidget);
+  });
+
+  testWidgets('保存に失敗したら知らせる', (tester) async {
+    final repository = FakeTodoRepository(mutationError: Exception('offline'));
+    await _pump(tester, repository: repository);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('add-todo-button')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('todo-title-field')), '牛乳');
+    await tester.tap(find.byKey(const Key('save-todo-button')));
+    await tester.pumpAndSettle();
+    expect(find.text('保存できませんでした。通信を確認して、もう一度試してください。'), findsOneWidget);
+  });
+
+  testWidgets('期限順では末尾になることを書く', (tester) async {
+    await _pump(tester, repository: FakeTodoRepository());
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('todo-sort')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('sort-due')));
+    await tester.pumpAndSettle();
+    expect(find.text('期限が近い順'), findsOneWidget);
+    expect(find.text('期限がない項目は末尾です。'), findsOneWidget);
   });
 }

@@ -4,6 +4,15 @@ enum TodoFilter { all, incomplete, complete }
 
 enum TodoSort { createdAt, dueDate, title }
 
+/// 並び替えボタンの横に出す、いまの基準。
+String todoSortLabel(TodoSort sort) {
+  return switch (sort) {
+    TodoSort.createdAt => '作成日が新しい順',
+    TodoSort.dueDate => '期限が近い順',
+    TodoSort.title => 'タイトル順',
+  };
+}
+
 /// 表示用に絞り込み、並べ替える。元のリストは変えない。
 List<Todo> arrangeTodos({
   required List<Todo> todos,

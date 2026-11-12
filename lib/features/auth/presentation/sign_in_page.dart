@@ -28,6 +28,11 @@ class _SignInPageState extends ConsumerState<SignInPage> {
   @override
   Widget build(BuildContext context) {
     final env = ref.watch(appEnvProvider);
+    final linkState = ref.watch(emailLinkHandlerProvider);
+    final linkError = linkState.hasError && linkState.error != null
+        ? authErrorMessage(linkState.error!)
+        : null;
+    final shown = _message ?? linkError;
     return Scaffold(
       appBar: AppBar(title: Text(env.appName)),
       body: ListView(
@@ -38,6 +43,13 @@ class _SignInPageState extends ConsumerState<SignInPage> {
             style: Theme.of(context).textTheme.bodyLarge,
           ),
           const SizedBox(height: 16),
+          if (!env.useEmulator) ...[
+            const Text(
+              '送信後、受信箱を開き、届いたメールのリンクをこの端末でタップしてください。',
+              key: Key('email-link-help'),
+            ),
+            const SizedBox(height: 16),
+          ],
           TextField(
             key: const Key('email-field'),
             controller: _email,
@@ -77,9 +89,9 @@ class _SignInPageState extends ConsumerState<SignInPage> {
               child: const Text('リンクでサインイン'),
             ),
           ],
-          if (_message != null) ...[
+          if (shown != null) ...[
             const SizedBox(height: 16),
-            Text(_message!, key: const Key('auth-message')),
+            Text(shown, key: const Key('auth-message')),
           ],
         ],
       ),
@@ -101,7 +113,12 @@ class _SignInPageState extends ConsumerState<SignInPage> {
       if (!mounted) {
         return;
       }
-      setState(() => _message = 'サインイン用のリンクを送信しました。同じ端末で開いてください。');
+      final useEmulator = ref.read(appEnvProvider).useEmulator;
+      setState(() {
+        _message = useEmulator
+            ? 'サインイン用のリンクを送信しました。同じ端末で開いてください。'
+            : 'サインイン用のリンクを送信しました。受信箱を開き、届いたメールのリンクをこの端末でタップしてください。';
+      });
     } catch (error) {
       if (!mounted) {
         return;
