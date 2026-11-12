@@ -9,10 +9,18 @@ import 'package:flutter_todo/features/auth/domain/auth_failure.dart';
 import 'package:flutter_todo/features/auth/domain/auth_user.dart';
 import 'package:flutter_todo/features/auth/presentation/auth_gate.dart';
 import 'package:flutter_todo/features/auth/presentation/sign_in_page.dart';
+import 'package:flutter_todo/features/todos/application/due_notification_provider.dart';
 import 'package:flutter_todo/features/todos/application/todo_providers.dart';
+import 'package:flutter_todo/features/todos/data/due_notification_scheduler.dart';
+import 'package:flutter_todo/features/todos/domain/todo.dart';
 
 import '../todos/fake_todo_repository.dart';
 import 'fake_auth_repository.dart';
+
+class _SilentDueNotifications implements DueNotificationScheduler {
+  @override
+  Future<void> apply(List<Todo> todos, DateTime now) async {}
+}
 
 class _SilentEmailLinkHandler extends EmailLinkHandler {
   @override
@@ -107,6 +115,9 @@ void main() {
           emailLinkHandlerProvider.overrideWith(_SilentEmailLinkHandler.new),
           todoRepositoryProvider.overrideWithValue(FakeTodoRepository()),
           onlineProvider.overrideWith((ref) => Stream.value(true)),
+          dueNotificationSchedulerProvider.overrideWithValue(
+            _SilentDueNotifications(),
+          ),
         ],
         child: const MaterialApp(home: AuthGate()),
       ),

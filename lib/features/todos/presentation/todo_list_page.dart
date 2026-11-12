@@ -4,6 +4,7 @@ import 'package:flutter_todo/core/env/app_env_provider.dart';
 import 'package:flutter_todo/core/network/network_status_provider.dart';
 import 'package:flutter_todo/features/auth/application/auth_providers.dart';
 import 'package:flutter_todo/core/time/clock_provider.dart';
+import 'package:flutter_todo/features/todos/application/due_notification_provider.dart';
 import 'package:flutter_todo/features/todos/application/todo_providers.dart';
 import 'package:flutter_todo/features/todos/domain/todo.dart';
 import 'package:flutter_todo/features/todos/domain/todo_due.dart';
@@ -30,6 +31,7 @@ class _TodoListPageState extends ConsumerState<TodoListPage> {
   Widget build(BuildContext context) {
     final env = ref.watch(appEnvProvider);
     final isOnline = ref.watch(onlineProvider).value ?? true;
+    ref.watch(dueNotificationBinderProvider);
     final todos = ref.watch(todosProvider);
     final uid = ref.watch(authUserProvider).asData?.value?.uid;
     final now = ref.watch(clockProvider).now();
